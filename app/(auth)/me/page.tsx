@@ -173,12 +173,6 @@ export default function MePage() {
         description="Log in to inspect and edit the authenticated user record backed by the GearUp auth APIs."
         footerHref="/login"
         footerLabel="Go to login"
-        asideTitle="Why this page matters"
-        asideItems={[
-          'GET /api/auth/me resolves the current authenticated user.',
-          'PUT /api/auth/me updates name, email, and phone for the logged-in account.',
-          'A refresh token can recover the session when the access token expires.',
-        ]}
       >
         <div className="rounded-3xl border border-border bg-background/80 p-6">
           <p className="text-sm leading-7 text-foreground/70">
@@ -204,12 +198,6 @@ export default function MePage() {
       description="This page loads the authenticated profile, shows the key Prisma fields, and lets you patch the editable fields through PUT /api/auth/me."
       footerHref={undefined}
       footerLabel={undefined}
-      asideTitle="Session state"
-      asideItems={[
-        `Role: ${user?.role ?? 'Unknown'} / Status: ${user?.status ?? 'Unknown'}`,
-        'Access tokens are attached to every profile request through the Authorization header.',
-        'Refreshing the session preserves your user object and retries the protected request.',
-      ]}
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <form onSubmit={handleSubmit} className="space-y-4 rounded-3xl border border-border bg-background/80 p-6">

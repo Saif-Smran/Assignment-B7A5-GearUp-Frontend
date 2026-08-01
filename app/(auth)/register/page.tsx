@@ -79,12 +79,6 @@ export default function RegisterPage() {
       description="Create a customer or provider account, capture the contact details Prisma expects, and start a token-backed session immediately after signup."
       footerHref="/login"
       footerLabel="Already have an account? Log in"
-      asideTitle="What gets collected"
-      asideItems={[
-        'The form sends name, email, password, phone, and role to POST /api/auth/register.',
-        'Role is required because the User model does not define a default role.',
-        'A successful response is stored in local session state so the navbar updates immediately.',
-      ]}
     >
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div className="grid gap-4 md:grid-cols-2">

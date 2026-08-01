@@ -67,12 +67,6 @@ export default function LoginPage() {
       description="Use your registered email to access your current rental profile, saved contact details, and token-backed session state."
       footerHref="/register"
       footerLabel="Need an account? Register instead"
-      asideTitle="What happens after login"
-      asideItems={[
-        'POST /api/auth/login exchanges your credentials for an access token and refresh token.',
-        'The client stores the session locally so the navbar and profile page stay in sync.',
-        'If the access token expires, the me page can recover using /api/auth/refresh-token.',
-      ]}
     >
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div className="grid gap-4 sm:grid-cols-2">

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { clearAuthSession, readAuthSession, type AuthSession } from '@/lib/auth'
+import { toast } from 'sonner'
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -48,6 +49,7 @@ export default function Navbar() {
     clearAuthSession()
     setSession(null)
     setIsMenuOpen(false)
+    toast.success('Logged out successfully')
     router.push('/')
   }
 
