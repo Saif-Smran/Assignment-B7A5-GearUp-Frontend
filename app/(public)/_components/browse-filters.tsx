@@ -161,10 +161,10 @@ export default function BrowseFilters({ categories, initialValues }: BrowseFilte
           />
         </label>
 
-        <p className="flex items-center gap-2 text-sm text-foreground/60">
+        {/* <p className="flex items-center gap-2 text-sm text-foreground/60">
           <Filter size={16} />
           Filters apply immediately as you change them.
-        </p>
+        </p> */}
       </div>
     </section>
   )

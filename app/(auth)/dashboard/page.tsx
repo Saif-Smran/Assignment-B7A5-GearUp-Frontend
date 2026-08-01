@@ -146,12 +146,12 @@ export default function CustomerDashboardPage() {
               </div>
             </div>
 
-            <div className="rounded-[1.5rem] border border-border bg-card p-6 shadow-sm">
+            {/* <div className="rounded-[1.5rem] border border-border bg-card p-6 shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">Next step</p>
               <p className="mt-3 text-sm leading-7 text-foreground/70">
                 When you continue, the app creates the rental order first and then opens the payment provider checkout URL returned by the backend.
               </p>
-            </div>
+            </div> */}
           </aside>
         </div>
       </div>
