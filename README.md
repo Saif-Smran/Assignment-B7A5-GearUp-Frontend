@@ -1,5 +1,15 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Auth API configuration
+
+Set `NEXT_PUBLIC_AUTH_API_BASE_URL` in `.env.local` to point the auth pages at your backend server.
+
+Example:
+
+```bash
+NEXT_PUBLIC_AUTH_API_BASE_URL=http://localhost:4000
+```
+
 ## Getting Started
 
 First, run the development server:

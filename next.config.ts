@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'your-storage-bucket.com',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
 };

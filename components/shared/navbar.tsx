@@ -1,23 +1,55 @@
 "use client"
 
 import Link from 'next/link'
-import { ChevronDown, Home, Compass, LogIn, UserPlus, LogOut } from 'lucide-react'
-import { useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { ChevronDown, Compass, Home, LogOut, User, UserPlus } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
+import { Button } from '@/components/ui/button'
+import { clearAuthSession, readAuthSession, type AuthSession } from '@/lib/auth'
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [session, setSession] = useState<AuthSession | null>(null)
   const pathname = usePathname()
+  const router = useRouter()
 
-  // Demo user when logged in — replace with real session data
-  const user = isLoggedIn
-    ? {
-        name: 'Explorer',
-        initials: 'E',
-        // avatarUrl: '/avatar.png' // optional
-      }
-    : null
+  useEffect(() => {
+    const syncSession = () => setSession(readAuthSession())
+
+    syncSession()
+    window.addEventListener('storage', syncSession)
+    window.addEventListener('gearup-auth-change', syncSession as EventListener)
+
+    return () => {
+      window.removeEventListener('storage', syncSession)
+      window.removeEventListener('gearup-auth-change', syncSession as EventListener)
+    }
+  }, [])
+
+  const user = useMemo(() => {
+    if (!session?.user) {
+      return null
+    }
+
+    const initials = session.user.name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('')
+
+    return {
+      ...session.user,
+      initials: initials || 'U',
+    }
+  }, [session])
+
+  const handleLogout = () => {
+    clearAuthSession()
+    setSession(null)
+    setIsMenuOpen(false)
+    router.push('/')
+  }
 
   return (
     <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
@@ -26,7 +58,7 @@ export default function Navbar() {
           {/* Logo and Brand */}
           <div className="col-start-1 flex items-center gap-6">
             <Link href="/" className="flex items-center gap-2">
-              <div className="text-2xl font-bold text-primary">GearUp</div>
+              <div className="font-heading text-2xl font-bold text-primary">GearUp</div>
             </Link>
           </div>
 
@@ -56,7 +88,6 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Auth Buttons */}
           <div className="flex items-center gap-4">
             {user ? (
               <div className="relative">
@@ -65,12 +96,19 @@ export default function Navbar() {
                   className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-sm font-medium text-card-foreground transition-colors hover:bg-accent"
                   aria-label="User menu"
                 >
-                  <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-medium">{user.initials}</div>
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground">{user.initials}</div>
                   <ChevronDown size={16} className={isMenuOpen ? 'rotate-180 transition-transform' : 'transition-transform'} />
                 </button>
 
                 {isMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-44 rounded-lg border border-border bg-popover p-1 shadow-lg">
+                  <div className="absolute right-0 mt-2 w-52 rounded-lg border border-border bg-popover p-1 shadow-lg">
+                    <Link
+                      href="/me"
+                      className="block rounded-md px-3 py-2 text-sm text-popover-foreground hover:bg-accent"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      My profile
+                    </Link>
                     <Link
                       href="/dashboard"
                       className="block rounded-md px-3 py-2 text-sm text-popover-foreground hover:bg-accent"
@@ -78,18 +116,11 @@ export default function Navbar() {
                     >
                       Dashboard
                     </Link>
-                    <Link
-                      href="/profile"
-                      className="block rounded-md px-3 py-2 text-sm text-popover-foreground hover:bg-accent"
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      Profile
-                    </Link>
+                    <div className="my-1 h-px bg-border" />
                     <button
-                      className="block w-full rounded-md px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10 inline-flex items-center gap-2"
+                      className="inline-flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10"
                       onClick={() => {
-                        setIsMenuOpen(false)
-                        setIsLoggedIn(false)
+                        handleLogout()
                       }}
                     >
                       <LogOut size={14} />
@@ -99,19 +130,20 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              <>
-                <button
-                  onClick={() => setIsLoggedIn(true)}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-foreground/90 hover:text-foreground"
-                >
-                  <LogIn size={16} />
-                  Login
-                </button>
-                <Link href="/register" className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-                  <UserPlus size={16} />
-                  Register
-                </Link>
-              </>
+              <div className="flex items-center gap-2">
+                <Button asChild variant="ghost" size="sm">
+                  <Link href="/login" className="items-center gap-2">
+                    <User size={16} />
+                    Login
+                  </Link>
+                </Button>
+                <Button asChild size="sm">
+                  <Link href="/register" className="items-center gap-2">
+                    <UserPlus size={16} />
+                    Register
+                  </Link>
+                </Button>
+              </div>
             )}
           </div>
         </div>

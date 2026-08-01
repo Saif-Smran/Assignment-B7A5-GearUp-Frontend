@@ -1,11 +1,13 @@
-import React from 'react';
+import type { ReactNode } from "react";
+import Navbar from "@/components/shared/navbar";
+import Footer from "@/components/shared/footer";
 
-const layout = ({ children }: { children: React.ReactNode }) => {
+export default function Layout({ children }: { children: ReactNode }) {
     return (
-        <div>
-            {children}
+        <div className="flex min-h-screen flex-col bg-background text-foreground">
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
         </div>
     );
-};
-
-export default layout;
+}
