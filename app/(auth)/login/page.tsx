@@ -52,7 +52,7 @@ export default function LoginPage() {
         description: `Welcome back, ${session.user.name}.`,
       })
       setStatus(`Welcome back, ${session.user.name}. Redirecting to your profile...`)
-      router.push('/')
+      router.push('/dashboard')
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : 'Unable to log in right now.')
     } finally {

@@ -1,159 +1,97 @@
-import GearCard, { type GearCardProps } from "./gear-card";
+import Link from 'next/link'
+import GearCard from './gear-card'
+import type { GearItem } from '@/lib/gear'
 
-type GearReview = {
-  rating: number;
-  comment: string;
-};
-
-type GearItem = Omit<GearCardProps, "reviewsCount" | "image"> & {
-  images: string[];
-  providerId: string;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-  reviews: GearReview[];
-};
-
-type GearApiResponse = {
-  success: boolean;
-  status: number;
-  message: string;
-  data: GearItem[];
-};
-
-
-async function getGearData(): Promise<GearApiResponse> {
-  const backendUrl = process.env.BACKEND_URL?.trim();
-
-  if (!backendUrl) {
-    return {
-      success: false,
-      status: 500,
-      message: "Backend URL not found",
-      data: [],
-    };
-  }
-
-  try {
-    const response = await fetch(new URL("/api/gear", backendUrl), {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
-      },
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      return {
-        success: false,
-        status: response.status,
-        message: "Failed to fetch gear data",
-        data: [],
-      };
-    }
-
-    const payload = (await response.json()) as Partial<GearApiResponse>;
-
-    if (!payload?.data?.length) {
-      return {
-        success: false,
-        status: 404,
-        message: "No gear data found",
-        data: [],
-      };
-    }
-
-    return {
-      success: Boolean(payload.success),
-      status: typeof payload.status === "number" ? payload.status : 200,
-      message: payload.message ?? "Gear fetched successfully",
-      data: payload.data as GearItem[],
-    };
-  } catch {
-    return {
-      success: false,
-      status: 500,
-      message: "An error occurred while fetching gear data",
-      data: [],
-    };
-  }
+type GearGridProps = {
+  items: GearItem[]
+  title?: string
+  description?: string
+  emptyMessage?: string
+  showCartAction?: boolean
+  startDate?: string
+  endDate?: string
 }
 
-export default async function GearGrid() {
-  const gearResponse = await getGearData();
-  const gearItems = gearResponse.data;
-
-  // const availableCount = gearItems.filter(
-  //   (item) => item.quantityAvail > 0,
-  // ).length;
-  // const totalReviews = gearItems.reduce(
-  //   (count, item) => count + item.reviews.length,
-  //   0,
-  // );
-
+export default function GearGrid({
+  items,
+  title = 'Live gear inventory',
+  description = 'Browse the current catalog and open any item to see the full rental details.',
+  emptyMessage = 'No gear matches the current filters.',
+  showCartAction = false,
+  startDate,
+  endDate,
+}: GearGridProps) {
   return (
     <section className="bg-background py-16">
       <div className="mx-auto max-w-7xl px-4">
-        {/* <div className="mb-10 flex flex-col gap-4 rounded-3xl border border-border bg-card/80 p-6 shadow-sm backdrop-blur md:flex-row md:items-end md:justify-between">
+        <div className="mb-10 flex flex-col gap-4 rounded-[1.75rem] border border-border bg-card/85 p-6 shadow-sm backdrop-blur md:flex-row md:items-end md:justify-between">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">
-              Sample output
-            </p>
-            <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
-              Available gear from the API
-            </h2>
-            <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-              Rendering the backend payload directly, with a built-in fallback
-              so the page still works when the API is unavailable.
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">Inventory</p>
+            <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">{title}</h2>
+            <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
           </div>
 
           <div className="grid grid-cols-3 gap-3 text-center text-sm">
             <div className="rounded-2xl bg-muted px-4 py-3">
-              <p className="text-2xl font-bold text-foreground">
-                {gearItems.length}
-              </p>
+              <p className="text-2xl font-bold text-foreground">{items.length}</p>
               <p className="text-muted-foreground">Items</p>
             </div>
             <div className="rounded-2xl bg-muted px-4 py-3">
-              <p className="text-2xl font-bold text-foreground">
-                {availableCount}
-              </p>
+              <p className="text-2xl font-bold text-foreground">{items.filter((item) => item.quantityAvail > 0).length}</p>
               <p className="text-muted-foreground">Available</p>
             </div>
             <div className="rounded-2xl bg-muted px-4 py-3">
-              <p className="text-2xl font-bold text-foreground">
-                {totalReviews}
-              </p>
+              <p className="text-2xl font-bold text-foreground">{items.reduce((count, item) => count + item.reviews.length, 0)}</p>
               <p className="text-muted-foreground">Reviews</p>
             </div>
           </div>
-        </div> */}
-
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {gearItems.map((gearItem) => (
-            <GearCard
-              key={gearItem.id}
-              id={gearItem.id}
-              image={gearItem.images[0]}
-              category={gearItem.category}
-              name={gearItem.name}
-              brand={gearItem.brand}
-              description={gearItem.description}
-              pricePerDay={gearItem.pricePerDay}
-              quantityTotal={gearItem.quantityTotal}
-              quantityAvail={gearItem.quantityAvail}
-              reviewsCount={gearItem.reviews.length}
-            />
-          ))}
         </div>
 
+        {items.length > 0 ? (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {items.map((gearItem) => (
+              <GearCard
+                key={gearItem.id}
+                id={gearItem.id}
+                image={gearItem.images[0]}
+                category={gearItem.category}
+                name={gearItem.name}
+                brand={gearItem.brand}
+                description={gearItem.description}
+                pricePerDay={gearItem.pricePerDay}
+                quantityTotal={gearItem.quantityTotal}
+                quantityAvail={gearItem.quantityAvail}
+                reviewsCount={gearItem.reviews.length}
+                showCartAction={showCartAction}
+                startDate={startDate}
+                endDate={endDate}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-[1.75rem] border border-dashed border-border bg-card/70 p-10 text-center">
+            <p className="text-lg font-semibold text-foreground">{emptyMessage}</p>
+            <p className="mt-2 text-sm text-muted-foreground">Try a different category, brand, or price range.</p>
+            <ButtonLink />
+          </div>
+        )}
+
         <div className="mt-12 flex justify-center">
-          <button className="rounded-full border-2 border-border px-8 py-3 font-medium text-foreground transition-colors hover:bg-muted">
-            View More Gear
-          </button>
+          <Link href="/browse" className="rounded-full border-2 border-border px-8 py-3 font-medium text-foreground transition-colors hover:bg-muted">
+            View all gear
+          </Link>
         </div>
       </div>
     </section>
-  );
+  )
+}
+
+function ButtonLink() {
+  return (
+    <div className="mt-6">
+      <Link href="/browse" className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
+        Clear filters
+      </Link>
+    </div>
+  )
 }

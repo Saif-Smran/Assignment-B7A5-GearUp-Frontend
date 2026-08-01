@@ -183,8 +183,14 @@ export function clearAuthSession() {
   window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
 }
 
-export function getAuthHeaders(session: AuthSession | null) {
-  return session?.accessToken ? { Authorization: `Bearer ${session.accessToken}` } : {}
+export function getAuthHeaders(session: AuthSession | null): Record<string, string> {
+  const headers: Record<string, string> = {}
+
+  if (session?.accessToken) {
+    headers.Authorization = `Bearer ${session.accessToken}`
+  }
+
+  return headers
 }
 
 export async function loginUser(payload: LoginPayload) {

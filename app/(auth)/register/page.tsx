@@ -37,7 +37,9 @@ export default function RegisterPage() {
       return
     }
 
-    setIsCheckingSession(false)
+    const idleFrame = window.setTimeout(() => setIsCheckingSession(false), 0)
+
+    return () => window.clearTimeout(idleFrame)
   }, [router])
 
   if (isCheckingSession) {
