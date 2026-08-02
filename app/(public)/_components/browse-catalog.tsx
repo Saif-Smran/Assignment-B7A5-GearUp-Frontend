@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Filter, RotateCcw, Search } from 'lucide-react'
+import { ChevronLeft, ChevronRight, RotateCcw, Search } from 'lucide-react'
 import type { GearItem } from '@/lib/gear'
 import BrowseCard from './browse-card'
 
@@ -30,8 +30,11 @@ const INITIAL_FILTERS: CatalogFilters = {
   endDate: '',
 }
 
+const ITEMS_PER_PAGE = 9
+
 export default function BrowseCatalog({ items, categories }: BrowseCatalogProps) {
   const [filters, setFilters] = useState<CatalogFilters>(INITIAL_FILTERS)
+  const [currentPage, setCurrentPage] = useState(1)
 
   const filteredItems = useMemo(() => {
     const nameQuery = filters.search.trim().toLowerCase()
@@ -52,11 +55,25 @@ export default function BrowseCatalog({ items, categories }: BrowseCatalogProps)
     })
   }, [filters, items])
 
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / ITEMS_PER_PAGE))
+  const safePage = Math.min(currentPage, totalPages)
+  const paginatedItems = useMemo(() => {
+    const startIndex = (safePage - 1) * ITEMS_PER_PAGE
+    return filteredItems.slice(startIndex, startIndex + ITEMS_PER_PAGE)
+  }, [filteredItems, safePage])
+
+  const startItemIndex = filteredItems.length === 0 ? 0 : (safePage - 1) * ITEMS_PER_PAGE + 1
+  const endItemIndex = Math.min(safePage * ITEMS_PER_PAGE, filteredItems.length)
+
   const setFilter = (key: keyof CatalogFilters, value: string) => {
     setFilters((current) => ({ ...current, [key]: value }))
+    setCurrentPage(1)
   }
 
-  const resetFilters = () => setFilters(INITIAL_FILTERS)
+  const resetFilters = () => {
+    setFilters(INITIAL_FILTERS)
+    setCurrentPage(1)
+  }
 
   return (
     <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
@@ -201,11 +218,62 @@ export default function BrowseCatalog({ items, categories }: BrowseCatalogProps)
         </div>
 
         {filteredItems.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3">
-            {filteredItems.map((item) => (
-              <BrowseCard key={item.id} item={item} startDate={filters.startDate} endDate={filters.endDate} />
-            ))}
-          </div>
+          <>
+            <div className="mb-5 flex flex-col gap-3 rounded-[1.25rem] border border-border bg-card/70 px-4 py-3 text-sm text-foreground/70 sm:flex-row sm:items-center sm:justify-between">
+              <p>
+                Showing {startItemIndex}-{endItemIndex} of {filteredItems.length} item{filteredItems.length === 1 ? '' : 's'}
+              </p>
+              <p>
+                Page {safePage} of {totalPages}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3">
+              {paginatedItems.map((item) => (
+                <BrowseCard key={item.id} item={item} startDate={filters.startDate} endDate={filters.endDate} />
+              ))}
+            </div>
+
+            {totalPages > 1 ? (
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((page) => Math.max(page - 1, 1))}
+                  disabled={safePage === 1}
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <ChevronLeft size={16} />
+                  Previous
+                </button>
+
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+                    <button
+                      key={page}
+                      type="button"
+                      onClick={() => setCurrentPage(page)}
+                      aria-current={page === safePage ? 'page' : undefined}
+                      className={`inline-flex h-11 min-w-11 items-center justify-center rounded-full px-4 text-sm font-semibold transition-colors ${
+                        page === safePage ? 'bg-primary text-primary-foreground' : 'border border-border bg-card text-foreground hover:bg-muted'
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((page) => Math.min(page + 1, totalPages))}
+                  disabled={safePage === totalPages}
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Next
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            ) : null}
+          </>
         ) : (
           <div className="rounded-[1.75rem] border border-dashed border-border bg-card/70 p-10 text-center">
             <p className="text-lg font-semibold text-foreground">No gear matched your filters.</p>

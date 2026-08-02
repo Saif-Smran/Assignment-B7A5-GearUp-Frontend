@@ -70,7 +70,7 @@ export default function BrowseCard({ item, startDate, endDate }: BrowseCardProps
         <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4 text-white">
           <div className="min-w-0">
             <p className="text-xs uppercase tracking-[0.2em] text-white/70">{item.brand}</p>
-            <h3 className="mt-1 text-2xl font-semibold leading-tight">{item.name}</h3>
+            <h3 className="mt-1 text-xl font-semibold leading-tight">{item.name}</h3>
           </div>
 
           <Button asChild size="icon" className="h-11 w-11 rounded-full bg-white text-foreground hover:bg-white/95">
