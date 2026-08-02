@@ -36,8 +36,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
     const role = (session.user.role ?? 'CUSTOMER').toUpperCase()
     const expectedPath = role === 'PROVIDER' ? '/dashboard/provider' : role === 'ADMIN' ? '/dashboard/admin' : '/dashboard'
+    const isAllowedPath = pathname === expectedPath || pathname.startsWith(`${expectedPath}/`)
 
-    if (pathname !== expectedPath) {
+    if (!isAllowedPath) {
       router.replace(expectedPath)
     }
   }, [pathname, router, session])
