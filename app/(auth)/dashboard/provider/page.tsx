@@ -70,7 +70,7 @@ export default function ProviderDashboardPage() {
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Button asChild className="h-11 rounded-full px-5 text-sm font-semibold">
-            <Link href="/dashboard/provider/gear">
+            <Link href="/dashboard/provider/gear/listings">
               Manage inventory
               <ArrowRight className="ml-2 size-4" />
             </Link>
@@ -82,7 +82,7 @@ export default function ProviderDashboardPage() {
       </div>
 
       {isLoading ? (
-        <div className="flex min-h-[200px] items-center justify-center rounded-[1.5rem] border border-border bg-card p-8 text-sm text-foreground/70">
+        <div className="flex min-h-50 items-center justify-center rounded-[1.5rem] border border-border bg-card p-8 text-sm text-foreground/70">
           <LoaderCircle className="mr-2 size-4 animate-spin" />
           Loading provider metrics...
         </div>

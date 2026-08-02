@@ -93,13 +93,11 @@ async function requestProvider<T>(path: string, init?: RequestInit): Promise<Api
   return (await response.json()) as ApiEnvelope<T>
 }
 
-function getProviderApiPath(path: string) {
-  return path.startsWith('/api/provider/gear') ? path : `/api/provider/gear${path.startsWith('/') ? path : `/${path}`}`
-}
+const PROVIDER_GEAR_API_PATH = '/api/provider/gear'
 
 export async function getProviderInventory() {
   const session = readAuthSession()
-  const inventoryPayload = await requestProvider<GearItem[]>(getProviderApiPath(''), { method: 'GET' }).catch(async (error) => {
+  const inventoryPayload = await requestProvider<GearItem[]>(PROVIDER_GEAR_API_PATH, { method: 'GET' }).catch(async (error) => {
     // Fallback for APIs that do not expose a provider-only listing endpoint yet.
     if (error instanceof Error && error.message.includes('status 404')) {
       const allGear = await requestProvider<GearItem[]>('/api/gear', { method: 'GET' })
@@ -117,7 +115,7 @@ export async function getProviderInventory() {
 }
 
 export async function createProviderGear(payload: ProviderGearInput) {
-  const response = await requestProvider<GearItem>(getProviderApiPath(''), {
+  const response = await requestProvider<GearItem>(PROVIDER_GEAR_API_PATH, {
     method: 'POST',
     body: JSON.stringify(payload),
   })
@@ -126,7 +124,7 @@ export async function createProviderGear(payload: ProviderGearInput) {
 }
 
 export async function updateProviderGear(id: string, payload: ProviderGearInput) {
-  const response = await requestProvider<GearItem>(getProviderApiPath(id), {
+  const response = await requestProvider<GearItem>(`${PROVIDER_GEAR_API_PATH}/${id}`, {
     method: 'PUT',
     body: JSON.stringify(payload),
   })
@@ -135,7 +133,7 @@ export async function updateProviderGear(id: string, payload: ProviderGearInput)
 }
 
 export async function deleteProviderGear(id: string) {
-  await requestProvider<unknown>(getProviderApiPath(id), {
+  await requestProvider<unknown>(`${PROVIDER_GEAR_API_PATH}/${id}`, {
     method: 'DELETE',
   })
 }

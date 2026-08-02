@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ClipboardList, LayoutDashboard, Package2 } from 'lucide-react'
+import { ClipboardList, LayoutDashboard, Package2, PlusCircle } from 'lucide-react'
 import AuthGuard from '@/components/shared/auth-guard'
 import { cn } from '@/lib/utils'
 
@@ -14,7 +14,12 @@ const providerLinks = [
   },
   {
     href: '/dashboard/provider/gear',
-    label: 'Inventory',
+    label: 'Add gear',
+    icon: PlusCircle,
+  },
+  {
+    href: '/dashboard/provider/gear/listings',
+    label: 'My listings',
     icon: Package2,
   },
   {

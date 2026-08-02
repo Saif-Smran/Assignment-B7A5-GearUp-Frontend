@@ -88,7 +88,7 @@ export default function Navbar() {
                 Browse
               </Link>
 
-              <Link
+              {/* <Link
                 href="/gear"
                 className={`inline-flex items-center gap-2 text-sm transition-colors ${
                   pathname === '/gear' ? 'text-primary border-b-2 border-primary pb-1 font-medium' : 'text-foreground/80 hover:text-primary'
@@ -97,7 +97,7 @@ export default function Navbar() {
               >
                 <PackageSearch size={16} />
                 Gear
-              </Link>
+              </Link> */}
             </div>
           </div>
 
