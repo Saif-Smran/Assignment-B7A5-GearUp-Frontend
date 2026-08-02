@@ -8,15 +8,23 @@ type ApiEnvelope<T> = {
   data: T
 }
 
+export const USER_STATUSES = ['ACTIVE', 'BLOCKED'] as const
+export type UserStatus = (typeof USER_STATUSES)[number]
+
 export type AdminUser = {
   id: string
   email: string
   name: string
   role: string
   phone: string
-  status: string
+  status: UserStatus
   createdAt: string
   updatedAt: string
+}
+
+export type AdminUserStatusUpdateResponse = {
+  id: string
+  status: UserStatus
 }
 
 export type AdminGearReview = {
@@ -58,7 +66,7 @@ export type AdminRental = {
   updatedAt: string
 }
 
-async function requestAdmin<T>(path: string): Promise<ApiEnvelope<T>> {
+async function requestAdmin<T>(path: string, init?: RequestInit): Promise<ApiEnvelope<T>> {
   const session = readAuthSession()
 
   if (!session) {
@@ -66,10 +74,13 @@ async function requestAdmin<T>(path: string): Promise<ApiEnvelope<T>> {
   }
 
   const response = await fetch(buildBackendUrl(path), {
-    method: 'GET',
+    ...init,
+    method: init?.method ?? 'GET',
     headers: {
       Accept: 'application/json',
+      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
       ...getAuthHeaders(session),
+      ...(init?.headers ?? {}),
     },
     cache: 'no-store',
   })
@@ -94,7 +105,7 @@ async function requestAdmin<T>(path: string): Promise<ApiEnvelope<T>> {
 
 export async function getAdminUsers() {
   try {
-    const response = await requestAdmin<AdminUser[]>('/api/admin/users')
+    const response = await requestAdmin<AdminUser[]>('/api/admin/users', { method: 'GET' })
     return response.data ?? []
   } catch (error) {
     if ((error as any)?.status === 404) {
@@ -107,7 +118,7 @@ export async function getAdminUsers() {
 
 export async function getAdminGear() {
   try {
-    const response = await requestAdmin<AdminGearItem[]>('/api/admin/gear')
+    const response = await requestAdmin<AdminGearItem[]>('/api/admin/gear', { method: 'GET' })
     return response.data ?? []
   } catch (error) {
     if ((error as any)?.status === 404) {
@@ -120,7 +131,7 @@ export async function getAdminGear() {
 
 export async function getAdminRentals() {
   try {
-    const response = await requestAdmin<AdminRental[]>('/api/admin/rentals')
+    const response = await requestAdmin<AdminRental[]>('/api/admin/rentals', { method: 'GET' })
     return response.data ?? []
   } catch (error) {
     if ((error as any)?.status === 404) {
@@ -129,4 +140,13 @@ export async function getAdminRentals() {
 
     throw error
   }
+}
+
+export async function updateAdminUserStatus(id: string, status: UserStatus) {
+  const response = await requestAdmin<AdminUserStatusUpdateResponse>(`/api/admin/users/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  })
+
+  return response.data
 }

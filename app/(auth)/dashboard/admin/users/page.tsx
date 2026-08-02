@@ -2,13 +2,16 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { LoaderCircle, RefreshCw, Users } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { getAdminUsers, type AdminUser } from '@/lib/admin'
+import { getAdminUsers, updateAdminUserStatus, USER_STATUSES, type AdminUser, type UserStatus } from '@/lib/admin'
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<AdminUser[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [statusDraftByUser, setStatusDraftByUser] = useState<Record<string, UserStatus>>({})
+  const [updatingUserId, setUpdatingUserId] = useState<string | null>(null)
 
   const loadUsers = async () => {
     setIsLoading(true)
@@ -17,6 +20,15 @@ export default function AdminUsersPage() {
     try {
       const fetchedUsers = await getAdminUsers()
       setUsers(fetchedUsers)
+      setStatusDraftByUser(
+        fetchedUsers.reduce(
+          (acc, user) => {
+            acc[user.id] = user.status
+            return acc
+          },
+          {} as Record<string, UserStatus>,
+        ),
+      )
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load users.')
     } finally {
@@ -40,6 +52,24 @@ export default function AdminUsersPage() {
       ),
     [users],
   )
+
+  const handleStatusUpdate = async (user: AdminUser) => {
+    const nextStatus = statusDraftByUser[user.id]
+
+    setUpdatingUserId(user.id)
+    setError(null)
+
+    try {
+      const updatedUser = await updateAdminUserStatus(user.id, nextStatus)
+      setUsers((prev) => prev.map((item) => (item.id === user.id ? { ...item, status: updatedUser.status } : item)))
+      setStatusDraftByUser((prev) => ({ ...prev, [user.id]: updatedUser.status }))
+      toast.success(`Updated status for ${user.name}.`)
+    } catch (updateError) {
+      setError(updateError instanceof Error ? updateError.message : 'Unable to update user status.')
+    } finally {
+      setUpdatingUserId(null)
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -80,7 +110,7 @@ export default function AdminUsersPage() {
         </div>
       ) : (
         <div className="overflow-hidden rounded-[1.5rem] border border-border bg-card shadow-sm">
-          <div className="grid gap-px bg-border md:grid-cols-[1.4fr_0.8fr_0.8fr_0.8fr_0.9fr]">
+          <div className="grid gap-px bg-border md:grid-cols-[1.25fr_0.8fr_0.65fr_1.3fr_0.8fr]">
             <HeaderCell>Name</HeaderCell>
             <HeaderCell>Email</HeaderCell>
             <HeaderCell>Role</HeaderCell>
@@ -90,14 +120,44 @@ export default function AdminUsersPage() {
 
           <div className="divide-y divide-border">
             {users.map((user) => (
-              <div key={user.id} className="grid gap-4 px-4 py-4 md:grid-cols-[1.4fr_0.8fr_0.8fr_0.8fr_0.9fr] md:items-center">
+              <div key={user.id} className="grid gap-4 px-4 py-4 md:grid-cols-[1.25fr_0.8fr_0.65fr_1.3fr_0.8fr] md:items-center">
                 <div>
                   <p className="font-semibold text-foreground">{user.name}</p>
                   <p className="text-sm text-foreground/60">{user.phone || 'No phone'}</p>
                 </div>
                 <p className="break-all text-sm text-foreground/70">{user.email}</p>
                 <Badge tone={user.role === 'ADMIN' ? 'bg-violet-100 text-violet-900' : user.role === 'PROVIDER' ? 'bg-blue-100 text-blue-900' : 'bg-slate-200 text-slate-800'} label={user.role} />
-                <Badge tone={user.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'} label={user.status} />
+                <div className="space-y-2">
+                  <Badge tone={user.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'} label={user.status} />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={statusDraftByUser[user.id] ?? ''}
+                      onChange={(event) =>
+                        setStatusDraftByUser((prev) => ({
+                          ...prev,
+                          [user.id]: event.target.value as UserStatus,
+                        }))
+                      }
+                      className="h-9 rounded-full border border-border bg-background px-3 text-xs font-semibold tracking-[0.08em] text-foreground outline-none focus:border-primary"
+                    >
+                      {USER_STATUSES.map((status) => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      ))}
+                    </select>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-9 rounded-full px-4 text-xs font-semibold"
+                      disabled={updatingUserId === user.id || statusDraftByUser[user.id] === user.status}
+                      onClick={() => void handleStatusUpdate(user)}
+                    >
+                      {updatingUserId === user.id ? <LoaderCircle className="mr-2 size-3.5 animate-spin" /> : null}
+                      Save
+                    </Button>
+                  </div>
+                </div>
                 <p className="text-sm text-foreground/60">{new Date(user.createdAt).toLocaleDateString()}</p>
               </div>
             ))}
