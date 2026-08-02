@@ -4,14 +4,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { LoaderCircle, PencilLine, Plus, RotateCw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { formatPrice } from '@/lib/gear'
+import { GEAR_CATEGORIES, formatPrice, type GearCategory } from '@/lib/gear'
 import { createProviderGear, deleteProviderGear, getProviderInventory, updateProviderGear, type ProviderGearInput } from '@/lib/provider'
 
 type GearFormState = {
   name: string
   description: string
   brand: string
-  category: string
+  category: GearCategory | ''
   pricePerDay: string
   quantityTotal: string
   images: string
@@ -37,6 +37,8 @@ export default function ProviderGearPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   const pageTitle = useMemo(() => (editingId ? 'Edit gear listing' : 'Add a new gear listing'), [editingId])
+
+  const isGearCategory = (value: string): value is GearCategory => GEAR_CATEGORIES.includes(value as GearCategory)
 
   const loadItems = async () => {
     setIsLoading(true)
@@ -102,11 +104,15 @@ export default function ProviderGearPage() {
   }
 
   const toPayload = (state: GearFormState): ProviderGearInput => {
+    if (!isGearCategory(state.category)) {
+      throw new ValidationError('Category is required.', 'category')
+    }
+
     const payload = {
       name: state.name.trim(),
       description: state.description.trim(),
       brand: state.brand.trim(),
-      category: state.category.trim().toUpperCase(),
+      category: state.category,
       // parse numbers more robustly (allow "280.00" etc.)
       pricePerDay: parseFloat(String(state.pricePerDay).trim()),
       quantityTotal: parseInt(String(state.quantityTotal).trim(), 10),
@@ -162,6 +168,7 @@ export default function ProviderGearPage() {
 
     try {
       const payload = toPayload(form)
+      console.debug('provider gear payload', payload)
 
       if (editingId) {
         await updateProviderGear(editingId, payload)
@@ -178,6 +185,60 @@ export default function ProviderGearPage() {
       if (submissionError instanceof ValidationError && submissionError.field) {
         setFieldErrors({ [submissionError.field]: submissionError.message })
       } else if (submissionError instanceof Error) {
+        const payload = submissionError as Error & { payload?: unknown }
+        // try to map backend field errors if present in several common shapes
+        if (payload) {
+          // shape: { data: { errors: { field: message } } }
+          const errorsObj = (payload.payload as { data?: { errors?: unknown }; errors?: unknown } | undefined)?.data?.errors ?? (payload.payload as { errors?: unknown } | undefined)?.errors ?? (payload.payload as { data?: unknown } | undefined)?.data
+          if (errorsObj && typeof errorsObj === 'object') {
+            // normalize object-of-messages
+            if (!Array.isArray(errorsObj)) {
+              const fieldMap: Record<string, string> = {}
+              for (const [k, v] of Object.entries(errorsObj)) {
+                fieldMap[k] = typeof v === 'string' ? v : JSON.stringify(v)
+              }
+              setFieldErrors(fieldMap)
+              return
+            }
+
+            // shape: [{ field: 'pricePerDay', message: '...' }]
+            if (Array.isArray(errorsObj)) {
+              const fieldMap: Record<string, string> = {}
+              for (const item of errorsObj) {
+                if (item && typeof item === 'object') {
+                  const k = item.field ?? item.path ?? item.name
+                  const m = item.message ?? item.msg ?? String(item)
+                  if (k) fieldMap[k] = m
+                }
+              }
+              if (Object.keys(fieldMap).length > 0) {
+                setFieldErrors(fieldMap)
+                return
+              }
+            }
+          }
+        }
+
+        // heuristic: if backend returned a generic validation message, try to guess the field
+        const msg = submissionError.message || ''
+        const lower = msg.toLowerCase()
+        const heuristics: Array<[RegExp, string]> = [
+          [/image|url|photo|img/, 'images'],
+          [/price|per day|pricePerDay|amount/, 'pricePerDay'],
+          [/quantity|qty|available/, 'quantityTotal'],
+          [/name\b/, 'name'],
+          [/brand\b/, 'brand'],
+          [/category\b/, 'category'],
+          [/description\b/, 'description'],
+        ]
+
+        for (const [re, field] of heuristics) {
+          if (re.test(lower)) {
+            setFieldErrors({ [field]: msg })
+            return
+          }
+        }
+
         setBackendError(submissionError.message)
       } else {
         setBackendError('Unable to save listing.')
@@ -236,12 +297,13 @@ export default function ProviderGearPage() {
             required
             error={fieldErrors.brand}
           />
-          <InputField
+          <SelectField
             label="Category"
             value={form.category}
-            onChange={(value) => setForm((current) => ({ ...current, category: value }))}
+            onChange={(value) => setForm((current) => ({ ...current, category: value as GearCategory | '' }))}
             required
             error={fieldErrors.category}
+            options={GEAR_CATEGORIES}
           />
           <InputField
             label="Price per day"
@@ -310,7 +372,7 @@ export default function ProviderGearPage() {
         </div>
 
         {isLoading ? (
-          <div className="mt-8 flex min-h-[200px] items-center justify-center text-sm text-foreground/70">
+          <div className="mt-8 flex min-h-50 items-center justify-center text-sm text-foreground/70">
             <LoaderCircle className="mr-2 size-4 animate-spin" />
             Loading inventory...
           </div>
@@ -419,6 +481,42 @@ function TextAreaField({
         rows={rows}
         className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none transition-all focus:border-foreground focus:ring-2 focus:ring-primary/20"
       />
+      {error ? <p className="mt-1 text-sm text-destructive">{error}</p> : null}
+    </label>
+  )
+}
+
+function SelectField({
+  label,
+  value,
+  onChange,
+  required,
+  options,
+  error,
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  required?: boolean
+  options: readonly string[]
+  error?: string | undefined
+}) {
+  return (
+    <label className="space-y-1.5">
+      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground/65">{label}</span>
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        required={required}
+        className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none transition-all focus:border-foreground focus:ring-2 focus:ring-primary/20"
+      >
+        <option value="">Select a category</option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
       {error ? <p className="mt-1 text-sm text-destructive">{error}</p> : null}
     </label>
   )

@@ -1,6 +1,6 @@
 import { buildBackendUrl } from '@/lib/api'
 import { getAuthHeaders, readAuthSession } from '@/lib/auth'
-import type { GearItem } from '@/lib/gear'
+import type { GearCategory, GearItem } from '@/lib/gear'
 
 type ApiEnvelope<T> = {
   success: boolean
@@ -13,7 +13,7 @@ export type ProviderGearInput = {
   name: string
   description: string
   brand: string
-  category: string
+  category: GearCategory
   pricePerDay: number
   quantityTotal: number
   images: string[]
@@ -75,18 +75,31 @@ async function requestProvider<T>(path: string, init?: RequestInit): Promise<Api
   })
 
   if (!response.ok) {
-    const message = await parseErrorMessage(response)
+    // try to parse JSON payload and attach it to the thrown error for richer client handling
+    let payload: Partial<ApiEnvelope<unknown>> | null = null
+    try {
+      payload = (await response.json()) as Partial<ApiEnvelope<unknown>>
+    } catch {
+      // ignore
+    }
+
+    const message = (payload && payload.message) || `Request failed with status ${response.status}`
     const err = new Error(message)
     ;(err as any).status = response.status
+    ;(err as any).payload = payload
     throw err
   }
 
   return (await response.json()) as ApiEnvelope<T>
 }
 
+function getProviderApiPath(path: string) {
+  return path.startsWith('/api/provider/gear') ? path : `/api/provider/gear${path.startsWith('/') ? path : `/${path}`}`
+}
+
 export async function getProviderInventory() {
   const session = readAuthSession()
-  const inventoryPayload = await requestProvider<GearItem[]>('/api/provider/gear', { method: 'GET' }).catch(async (error) => {
+  const inventoryPayload = await requestProvider<GearItem[]>(getProviderApiPath(''), { method: 'GET' }).catch(async (error) => {
     // Fallback for APIs that do not expose a provider-only listing endpoint yet.
     if (error instanceof Error && error.message.includes('status 404')) {
       const allGear = await requestProvider<GearItem[]>('/api/gear', { method: 'GET' })
@@ -104,7 +117,7 @@ export async function getProviderInventory() {
 }
 
 export async function createProviderGear(payload: ProviderGearInput) {
-  const response = await requestProvider<GearItem>('/api/provider/gear', {
+  const response = await requestProvider<GearItem>(getProviderApiPath(''), {
     method: 'POST',
     body: JSON.stringify(payload),
   })
@@ -113,7 +126,7 @@ export async function createProviderGear(payload: ProviderGearInput) {
 }
 
 export async function updateProviderGear(id: string, payload: ProviderGearInput) {
-  const response = await requestProvider<GearItem>(`/api/provider/gear/${id}`, {
+  const response = await requestProvider<GearItem>(getProviderApiPath(id), {
     method: 'PUT',
     body: JSON.stringify(payload),
   })
@@ -122,7 +135,7 @@ export async function updateProviderGear(id: string, payload: ProviderGearInput)
 }
 
 export async function deleteProviderGear(id: string) {
-  await requestProvider<unknown>(`/api/provider/gear/${id}`, {
+  await requestProvider<unknown>(getProviderApiPath(id), {
     method: 'DELETE',
   })
 }

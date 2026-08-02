@@ -1,5 +1,18 @@
 import { buildBackendUrl } from '@/lib/api'
 
+export const GEAR_CATEGORIES = [
+  'CYCLING',
+  'CAMPING',
+  'FITNESS',
+  'WATER_SPORTS',
+  'WINTER_SPORTS',
+  'TEAM_SPORTS',
+  'HIKING',
+  'CLIMBING',
+] as const
+
+export type GearCategory = (typeof GEAR_CATEGORIES)[number]
+
 export type GearReview = {
   rating: number
   comment: string
@@ -17,7 +30,7 @@ export type GearItem = {
   isActive: boolean
   createdAt: string
   updatedAt: string
-  category: string
+  category: GearCategory
   providerId: string
   reviews: GearReview[]
 }

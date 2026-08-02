@@ -1,7 +1,8 @@
 'use client'
 
-import type { ReactNode } from 'react'
 import ProviderSidebarClient from '@/components/shared/provider-sidebar'
+import type { ReactNode } from 'react'
+
 
 export default function ProviderDashboardLayout({ children }: { children: ReactNode }) {
   return (

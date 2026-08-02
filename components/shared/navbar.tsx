@@ -1,7 +1,7 @@
 "use client"
 
 import Link from 'next/link'
-import { ChevronDown, Compass, Home, LogOut, User, UserPlus } from 'lucide-react'
+import { ChevronDown, Compass, Home, LogOut, PackageSearch, User, UserPlus } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -86,6 +86,17 @@ export default function Navbar() {
               >
                 <Compass size={16} />
                 Browse
+              </Link>
+
+              <Link
+                href="/gear"
+                className={`inline-flex items-center gap-2 text-sm transition-colors ${
+                  pathname === '/gear' ? 'text-primary border-b-2 border-primary pb-1 font-medium' : 'text-foreground/80 hover:text-primary'
+                }`}
+                aria-current={pathname === '/gear' ? 'page' : undefined}
+              >
+                <PackageSearch size={16} />
+                Gear
               </Link>
             </div>
           </div>
