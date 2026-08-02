@@ -112,7 +112,7 @@ export default function GearCard({
         <div className="flex items-center justify-between gap-3 rounded-xl bg-muted/70 px-4 py-3">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Price / day</p>
-            <p className="mt-1 text-xl font-bold text-foreground">₹{pricePerDay}</p>
+            <p className="mt-1 text-xl font-bold text-foreground">৳{pricePerDay}</p>
           </div>
 
           <div className="text-right">
@@ -128,7 +128,7 @@ export default function GearCard({
             <Star size={14} className="text-primary" />
             {reviewsCount} review{reviewsCount === 1 ? '' : 's'}
           </span>
-          <span className="font-semibold text-primary">View details</span>
+          {/* <span className="font-semibold text-primary">View details</span> */}
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row">

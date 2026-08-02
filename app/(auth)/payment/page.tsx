@@ -107,7 +107,7 @@ function PaymentContent() {
                   <div className="mt-5 grid gap-3 md:grid-cols-3">
                     <InfoBox label="Start" value={item.startDate} />
                     <InfoBox label="End" value={item.endDate} />
-                    <InfoBox label="Rate" value={`₹${Number(item.pricePerDay).toLocaleString('en-IN')}/day`} />
+                    <InfoBox label="Rate" value={`৳${Number(item.pricePerDay).toLocaleString('en-IN')}/day`} />
                   </div>
                 </article>
               ))
@@ -137,7 +137,7 @@ function PaymentContent() {
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-sm text-foreground/70">Total</span>
-                  <span className="text-lg font-bold text-foreground">₹{total.toLocaleString('en-IN')}</span>
+                  <span className="text-lg font-bold text-foreground">৳{total.toLocaleString('en-IN')}</span>
                 </div>
               </div>
 

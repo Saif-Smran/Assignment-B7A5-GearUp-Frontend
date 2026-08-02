@@ -121,7 +121,7 @@ export default function GearDetailActions({ gear, initialStartDate, initialEndDa
 
         <div className="rounded-2xl bg-muted/60 p-4">
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-foreground/55">Estimated subtotal</p>
-          <p className="mt-2 text-3xl font-bold text-foreground">₹{subtotal.toLocaleString('en-IN')}</p>
+          <p className="mt-2 text-3xl font-bold text-foreground">৳{subtotal.toLocaleString('en-IN')}</p>
           <p className="mt-1 text-sm text-foreground/60">
             {startDate && endDate ? `${calculateRentalDays(startDate, endDate)} rental day${calculateRentalDays(startDate, endDate) === 1 ? '' : 's'}` : 'Select dates to calculate the rental total.'}
           </p>

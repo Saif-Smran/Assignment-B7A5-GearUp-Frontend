@@ -68,7 +68,7 @@ export default function CustomerDashboardPage() {
                           </div>
                           <div className="rounded-2xl bg-muted px-4 py-3 text-right">
                             <p className="text-xs uppercase tracking-[0.2em] text-foreground/55">Subtotal</p>
-                            <p className="text-lg font-semibold text-foreground">₹{subtotal.toLocaleString('en-IN')}</p>
+                            <p className="text-lg font-semibold text-foreground">৳{subtotal.toLocaleString('en-IN')}</p>
                           </div>
                         </div>
 
@@ -125,7 +125,7 @@ export default function CustomerDashboardPage() {
               <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">Order summary</p>
               <div className="mt-4 space-y-3 text-sm text-foreground/70">
                 <SummaryRow label="Items" value={`${items.length}`} />
-                <SummaryRow label="Total" value={`₹${total.toLocaleString('en-IN')}`} emphasis />
+                <SummaryRow label="Total" value={`৳${total.toLocaleString('en-IN')}`} emphasis />
               </div>
 
               <div className="mt-6 flex flex-col gap-3">

@@ -67,7 +67,7 @@ export default async function GearDetailPage({ params, searchParams }: GearDetai
 
               <div className="md:text-right">
                 <p className="text-xs font-semibold uppercase tracking-[0.24em] text-foreground/55">Price per day</p>
-                <p className="mt-2 text-4xl font-bold text-foreground">₹{formatPrice(gear.pricePerDay)}</p>
+                <p className="mt-2 text-4xl font-bold text-foreground">৳{formatPrice(gear.pricePerDay)}</p>
                 <p className="mt-2 text-sm text-foreground/60">Selected dates in the rental window determine the final subtotal.</p>
               </div>
             </div>

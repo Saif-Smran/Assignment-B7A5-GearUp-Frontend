@@ -144,7 +144,7 @@ export default function BrowseCatalog({ items, categories }: BrowseCatalogProps)
               </label>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            {/* <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
               <label className="block space-y-2">
                 <span className="text-xs font-semibold uppercase tracking-[0.24em] text-foreground/60">Start date</span>
                 <input
@@ -164,7 +164,7 @@ export default function BrowseCatalog({ items, categories }: BrowseCatalogProps)
                   className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
-            </div>
+            </div> */}
 
             {/* <p className="flex items-center gap-2 text-sm text-foreground/60">
               <Filter size={16} />

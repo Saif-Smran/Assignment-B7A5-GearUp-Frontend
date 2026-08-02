@@ -87,7 +87,7 @@ export default function BrowseCard({ item, startDate, endDate }: BrowseCardProps
         <div className="grid gap-3 rounded-2xl bg-muted/60 p-4 sm:grid-cols-2">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Price / day</p>
-            <p className="mt-1 text-xl font-bold text-foreground">₹{formatPrice(item.pricePerDay)}</p>
+            <p className="mt-1 text-xl font-bold text-foreground">৳{formatPrice(item.pricePerDay)}</p>
           </div>
 
           <div className="sm:text-right">
@@ -107,7 +107,7 @@ export default function BrowseCard({ item, startDate, endDate }: BrowseCardProps
           </span>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        {/* <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-border bg-background px-4 py-3 text-sm text-foreground/70">
             <span className="inline-flex items-center gap-2 font-medium text-foreground">
               <CalendarDays size={14} className="text-primary" />
@@ -121,19 +121,19 @@ export default function BrowseCard({ item, startDate, endDate }: BrowseCardProps
               <ShoppingCart size={14} className="text-primary" />
               Estimated subtotal
             </span>
-            <p className="mt-1 text-sm text-foreground/60">₹{subtotal.toLocaleString('en-IN')}</p>
+            <p className="mt-1 text-sm text-foreground/60">৳{subtotal.toLocaleString('en-IN')}</p>
           </div>
-        </div>
+        </div> */}
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button asChild variant="outline" className="h-11 flex-1 rounded-xl px-4 text-sm font-semibold">
             <Link href={`/browse/${item.id}`}>Open details</Link>
           </Button>
 
-          <Button type="button" className="h-11 flex-1 rounded-xl px-4 text-sm font-semibold" onClick={handleAddToCart} disabled={!canAddToCart}>
+          {/* <Button type="button" className="h-11 flex-1 rounded-xl px-4 text-sm font-semibold" onClick={handleAddToCart} disabled={!canAddToCart}>
             <ShoppingCart className="mr-2 size-4" />
             {canAddToCart ? 'Add to cart' : 'Pick dates'}
-          </Button>
+          </Button> */}
         </div>
       </div>
     </article>
