@@ -65,7 +65,11 @@ export default function AdminUsersPage() {
       setStatusDraftByUser((prev) => ({ ...prev, [user.id]: updatedUser.status }))
       toast.success(`Updated status for ${user.name}.`)
     } catch (updateError) {
-      setError(updateError instanceof Error ? updateError.message : 'Unable to update user status.')
+      const errorMessage = updateError instanceof Error ? updateError.message : 'Unable to update user status.'
+      setError(errorMessage)
+      toast.error('Failed to update user status', {
+        description: errorMessage,
+      })
     } finally {
       setUpdatingUserId(null)
     }

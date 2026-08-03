@@ -54,7 +54,11 @@ export default function LoginPage() {
       setStatus(`Welcome back, ${session.user.name}. Redirecting to your profile...`)
       router.push(getRoleLandingPath(session.user.role))
     } catch (submissionError) {
-      setError(submissionError instanceof Error ? submissionError.message : 'Unable to log in right now.')
+      const errorMessage = submissionError instanceof Error ? submissionError.message : 'Unable to log in right now.'
+      setError(errorMessage)
+      toast.error('Login failed', {
+        description: errorMessage,
+      })
     } finally {
       setIsSubmitting(false)
     }

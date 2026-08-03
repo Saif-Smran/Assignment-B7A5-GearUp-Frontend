@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { LoaderCircle, LogOut, PencilLine, RefreshCw, UserRound } from 'lucide-react'
+import { toast } from 'sonner'
 import AuthShell from '../_components/auth-shell'
 import { Button } from '@/components/ui/button'
 import {
@@ -126,6 +127,7 @@ export default function MePage() {
         phone: updatedUser.phone ?? '',
       })
       setStatus('Profile updated successfully.')
+      toast.success('Profile updated successfully.')
     } catch (submissionError) {
       if (session.refreshToken) {
         try {
@@ -144,14 +146,19 @@ export default function MePage() {
             phone: updatedUser.phone ?? '',
           })
           setStatus('Profile updated successfully.')
+          toast.success('Profile updated successfully.')
           return
         } catch (retryError) {
-          setError(retryError instanceof Error ? retryError.message : 'Unable to update your profile.')
+          const errorMessage = retryError instanceof Error ? retryError.message : 'Unable to update your profile.'
+          setError(errorMessage)
+          toast.error('Profile update failed', { description: errorMessage })
           return
         }
       }
 
-      setError(submissionError instanceof Error ? submissionError.message : 'Unable to update your profile.')
+      const errorMessage = submissionError instanceof Error ? submissionError.message : 'Unable to update your profile.'
+      setError(errorMessage)
+      toast.error('Profile update failed', { description: errorMessage })
     } finally {
       setIsSaving(false)
     }
@@ -195,7 +202,7 @@ export default function MePage() {
     <AuthShell
       eyebrow="Current user"
       title={profileTitle}
-      description="This page loads the authenticated profile, shows the key Prisma fields, and lets you patch the editable fields through PUT /api/auth/me."
+      description=""
       footerHref={undefined}
       footerLabel={undefined}
     >
@@ -314,8 +321,11 @@ export default function MePage() {
                   phone: currentUser.phone ?? '',
                 })
                 setStatus('Session refreshed and profile reloaded.')
+                toast.success('Session refreshed successfully.')
               } catch (refreshError) {
-                setError(refreshError instanceof Error ? refreshError.message : 'Unable to refresh the session.')
+                const errorMessage = refreshError instanceof Error ? refreshError.message : 'Unable to refresh the session.'
+                setError(errorMessage)
+                toast.error('Session refresh failed', { description: errorMessage })
               } finally {
                 setIsLoading(false)
               }

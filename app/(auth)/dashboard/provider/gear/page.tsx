@@ -173,6 +173,9 @@ export default function ProviderGearPage() {
 
       router.push('/dashboard/provider/gear/listings')
     } catch (submissionError) {
+      const errMessage = submissionError instanceof Error ? submissionError.message : 'Unable to save listing.'
+      toast.error('Failed to save gear listing', { description: errMessage })
+
       if (submissionError instanceof ValidationError && submissionError.field) {
         setFieldErrors({ [submissionError.field]: submissionError.message })
       } else if (submissionError instanceof Error) {

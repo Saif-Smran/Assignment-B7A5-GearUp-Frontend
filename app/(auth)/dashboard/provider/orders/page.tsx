@@ -72,7 +72,11 @@ export default function ProviderOrdersPage() {
       toast.success('Order status updated successfully.')
       await loadOrders()
     } catch (updateError) {
-      setError(updateError instanceof Error ? updateError.message : 'Unable to update order status.')
+      const errorMessage = updateError instanceof Error ? updateError.message : 'Unable to update order status.'
+      setError(errorMessage)
+      toast.error('Failed to update order status', {
+        description: errorMessage,
+      })
     } finally {
       setUpdatingOrderId(null)
     }

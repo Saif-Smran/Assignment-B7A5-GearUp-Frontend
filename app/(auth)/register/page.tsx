@@ -66,7 +66,11 @@ export default function RegisterPage() {
       setStatus(`Account created for ${user.name}. Redirecting to login...`)
       router.push(getRoleLandingPath(form.role))
     } catch (submissionError) {
-      setError(submissionError instanceof Error ? submissionError.message : 'Unable to register right now.')
+      const errorMessage = submissionError instanceof Error ? submissionError.message : 'Unable to register right now.'
+      setError(errorMessage)
+      toast.error('Registration failed', {
+        description: errorMessage,
+      })
     } finally {
       setIsSubmitting(false)
     }

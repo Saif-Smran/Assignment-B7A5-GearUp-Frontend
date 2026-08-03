@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { LoaderCircle, RefreshCw, ReceiptText } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { getAdminRentals, type AdminRental } from '@/lib/admin'
 
@@ -27,7 +28,9 @@ export default function AdminRentalsPage() {
       const fetchedRentals = await getAdminRentals()
       setRentals(fetchedRentals)
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Unable to load rentals.')
+      const errorMessage = loadError instanceof Error ? loadError.message : 'Unable to load rentals.'
+      setError(errorMessage)
+      toast.error('Failed to load rental ledger', { description: errorMessage })
     } finally {
       setIsLoading(false)
     }

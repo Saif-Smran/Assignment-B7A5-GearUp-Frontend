@@ -61,7 +61,11 @@ function PaymentContent() {
       clearCart()
       window.location.href = paymentResponse.data.checkoutUrl
     } catch (checkoutError) {
-      setError(checkoutError instanceof Error ? checkoutError.message : 'Unable to start checkout right now.')
+      const errorMessage = checkoutError instanceof Error ? checkoutError.message : 'Unable to start checkout right now.'
+      setError(errorMessage)
+      toast.error('Checkout failed', {
+        description: errorMessage,
+      })
     } finally {
       setIsProcessing(false)
     }
