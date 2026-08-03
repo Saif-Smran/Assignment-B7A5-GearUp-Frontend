@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { Eye, EyeOff, LoaderCircle, Mail, MapPin, Shield, UserRound } from 'lucide-react'
 import AuthShell from '../_components/auth-shell'
 import { Button } from '@/components/ui/button'
-import { readAuthSession, registerUser } from '@/lib/auth'
+import { getRoleLandingPath, readAuthSession, registerUser } from '@/lib/auth'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
@@ -64,7 +64,7 @@ export default function RegisterPage() {
         description: `Account created for ${user.name}.`,
       })
       setStatus(`Account created for ${user.name}. Redirecting to login...`)
-      router.push('/login')
+      router.push(getRoleLandingPath(form.role))
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : 'Unable to register right now.')
     } finally {

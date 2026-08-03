@@ -84,7 +84,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          {/* <div className="rounded-[1.5rem] border border-border bg-background p-5">
+          <div className="rounded-[1.5rem] border border-border bg-background p-5">
             <div className="flex items-center gap-3">
               <div className="rounded-2xl bg-primary/10 p-3 text-primary">
                 <ShieldCheck className="size-5" />
@@ -100,7 +100,7 @@ export default function AdminDashboardPage() {
               <MetricRow label="Gear endpoint" value="/api/admin/gear" />
               <MetricRow label="Rentals endpoint" value="/api/admin/rentals" />
             </div>
-          </div> */}
+          </div>
         </div>
       </section>
 

@@ -37,6 +37,9 @@ export type UpdateProfilePayload = {
 const AUTH_STORAGE_KEY = 'gearup-auth-session'
 const AUTH_CHANGE_EVENT = 'gearup-auth-change'
 const AUTH_API_BASE_URL = process.env.NEXT_PUBLIC_AUTH_API_BASE_URL?.replace(/\/$/, '') ?? ''
+const AUTH_ROLE_COOKIE = 'gearup-auth-role'
+const AUTH_PRESENT_COOKIE = 'gearup-auth-present'
+const AUTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 30
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -124,6 +127,44 @@ function buildAuthUrl(path: string) {
   return AUTH_API_BASE_URL ? `${AUTH_API_BASE_URL}${path}` : path
 }
 
+function writeCookie(name: string, value: string, maxAge = AUTH_COOKIE_MAX_AGE) {
+  if (typeof document === 'undefined') {
+    return
+  }
+
+  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${maxAge}; samesite=lax`
+}
+
+function clearCookie(name: string) {
+  if (typeof document === 'undefined') {
+    return
+  }
+
+  document.cookie = `${name}=; path=/; max-age=0; samesite=lax`
+}
+
+function syncAuthCookies(session: AuthSession | null) {
+  if (!session) {
+    clearCookie(AUTH_ROLE_COOKIE)
+    clearCookie(AUTH_PRESENT_COOKIE)
+    return
+  }
+
+  writeCookie(AUTH_ROLE_COOKIE, (session.user.role ?? 'CUSTOMER').toUpperCase())
+  writeCookie(AUTH_PRESENT_COOKIE, '1')
+}
+
+export function getRoleLandingPath(role?: string) {
+  switch ((role ?? 'CUSTOMER').toUpperCase()) {
+    case 'ADMIN':
+      return '/dashboard/admin'
+    case 'PROVIDER':
+      return '/dashboard/provider'
+    default:
+      return '/dashboard'
+  }
+}
+
 async function requestJson<T>(input: RequestInfo | URL, init?: RequestInit): Promise<T> {
   const response = await fetch(input, {
     ...init,
@@ -171,6 +212,7 @@ export function writeAuthSession(session: AuthSession) {
   }
 
   window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session))
+  syncAuthCookies(session)
   window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
 }
 
@@ -180,6 +222,7 @@ export function clearAuthSession() {
   }
 
   window.localStorage.removeItem(AUTH_STORAGE_KEY)
+  syncAuthCookies(null)
   window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
 }
 

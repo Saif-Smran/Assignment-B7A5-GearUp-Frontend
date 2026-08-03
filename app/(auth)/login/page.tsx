@@ -5,7 +5,7 @@ import { Eye, EyeOff, LoaderCircle, LockKeyhole, Mail } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import AuthShell from '../_components/auth-shell'
 import { Button } from '@/components/ui/button'
-import { loginUser, readAuthSession, writeAuthSession } from '@/lib/auth'
+import { getRoleLandingPath, loginUser, readAuthSession, writeAuthSession } from '@/lib/auth'
 import { toast } from 'sonner'
 
 type LoginForm = {
@@ -52,7 +52,7 @@ export default function LoginPage() {
         description: `Welcome back, ${session.user.name}.`,
       })
       setStatus(`Welcome back, ${session.user.name}. Redirecting to your profile...`)
-      router.push('/dashboard')
+      router.push(getRoleLandingPath(session.user.role))
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : 'Unable to log in right now.')
     } finally {
