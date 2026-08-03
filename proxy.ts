@@ -94,3 +94,5 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: ['/login', '/register', '/me', '/dashboard/:path*', '/payment/:path*'],
 }
+
+export default proxy

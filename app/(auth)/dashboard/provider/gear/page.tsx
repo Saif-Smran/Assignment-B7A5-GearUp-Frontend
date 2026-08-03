@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { LoaderCircle, PencilLine, Plus } from 'lucide-react'
 import { toast } from 'sonner'
@@ -30,6 +30,21 @@ const initialFormState: GearFormState = {
 }
 
 export default function ProviderGearPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[320px] items-center justify-center rounded-[1.5rem] border border-border bg-card p-8 text-sm text-foreground/70">
+          <LoaderCircle className="mr-2 size-4 animate-spin" />
+          Loading listing...
+        </div>
+      }
+    >
+      <ProviderGearContent />
+    </Suspense>
+  )
+}
+
+function ProviderGearContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const editId = searchParams.get('edit')?.trim() ?? ''

@@ -1,15 +1,16 @@
 'use client'
 
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { BadgeCheck, CreditCard, ReceiptText, ShoppingBag } from 'lucide-react'
+import { BadgeCheck, CreditCard, LoaderCircle, ReceiptText, ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 function firstParam(value: string | null) {
   return value && value.trim() ? value.trim() : ''
 }
 
-export default function PaymentSuccessPage() {
+function PaymentSuccessContent() {
   const searchParams = useSearchParams()
   const orderId = firstParam(searchParams.get('orderId') ?? searchParams.get('order') ?? searchParams.get('rentalOrderId'))
   const paymentId = firstParam(searchParams.get('paymentId') ?? searchParams.get('transactionId') ?? searchParams.get('checkoutSessionId'))
@@ -45,6 +46,21 @@ export default function PaymentSuccessPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function PaymentSuccessPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center text-sm text-foreground/70">
+          <LoaderCircle className="mr-2 size-4 animate-spin" />
+          Loading payment confirmation...
+        </div>
+      }
+    >
+      <PaymentSuccessContent />
+    </Suspense>
   )
 }
 
