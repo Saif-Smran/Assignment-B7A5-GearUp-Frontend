@@ -1,11 +1,12 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { LoaderCircle, RotateCw } from 'lucide-react'
+import Image from 'next/image'
+import { LoaderCircle, Package, RotateCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { formatPrice } from '@/lib/gear'
-import { getProviderOrders, updateProviderOrderStatus, type ProviderOrder, type ProviderOrderStatus } from '@/lib/provider'
+import { formatPrice, getGearItems } from '@/lib/gear'
+import { getProviderInventory, getProviderOrders, updateProviderOrderStatus, type ProviderOrder, type ProviderOrderStatus } from '@/lib/provider'
 
 const statusBadgeClassMap: Record<ProviderOrderStatus, string> = {
   PLACED: 'bg-amber-100 text-amber-900',
@@ -18,6 +19,7 @@ const statusBadgeClassMap: Record<ProviderOrderStatus, string> = {
 
 export default function ProviderOrdersPage() {
   const [orders, setOrders] = useState<ProviderOrder[]>([])
+  const [gearMap, setGearMap] = useState<Record<string, { id: string; name: string; brand?: string; category?: string; pricePerDay?: string | number; images?: string[] }>>({})
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null)
@@ -27,7 +29,19 @@ export default function ProviderOrdersPage() {
     setError(null)
 
     try {
-      const fetchedOrders = await getProviderOrders()
+      const [fetchedOrders, inventory, publicGear] = await Promise.all([
+        getProviderOrders(),
+        getProviderInventory().catch(() => []),
+        getGearItems().catch(() => []),
+      ])
+
+      const map: Record<string, { id: string; name: string; brand?: string; category?: string; pricePerDay?: string | number; images?: string[] }> = {}
+      for (const item of [...inventory, ...publicGear]) {
+        if (item && item.id) {
+          map[item.id] = item
+        }
+      }
+      setGearMap(map)
       setOrders(fetchedOrders)
     } catch (loadError) {
       const status = (loadError as any)?.status
@@ -49,7 +63,9 @@ export default function ProviderOrdersPage() {
   const statusCounts = useMemo(() => {
     return orders.reduce(
       (acc, order) => {
-        acc[order.status] += 1
+        if (order.status && acc[order.status] !== undefined) {
+          acc[order.status] += 1
+        }
         return acc
       },
       {
@@ -64,6 +80,11 @@ export default function ProviderOrdersPage() {
   }, [orders])
 
   const handleStatusChange = async (orderId: string, nextStatus: ProviderOrderStatus) => {
+    if (!orderId) {
+      toast.error('Cannot update order: order ID missing.')
+      return
+    }
+
     setUpdatingOrderId(orderId)
     setError(null)
 
@@ -118,55 +139,110 @@ export default function ProviderOrdersPage() {
       ) : (
         <section className="space-y-3">
           {orders.map((order) => {
-            const providerAction =
-              order.status === 'PLACED' ? { label: 'Confirm', status: 'CONFIRMED' as const } : order.status === 'PAID' ? { label: 'Mark Picked Up', status: 'PICKED_UP' as const } : null
+            const providerActionMap: Partial<Record<ProviderOrderStatus, { label: string; status: ProviderOrderStatus }>> = {
+              PLACED: { label: 'Confirm Order', status: 'CONFIRMED' },
+              CONFIRMED: { label: 'Mark as Paid', status: 'PAID' },
+              PAID: { label: 'Mark as Picked Up', status: 'PICKED_UP' },
+              PICKED_UP: { label: 'Mark as Returned', status: 'RETURNED' },
+            }
+            const providerAction = providerActionMap[order.status]
+
+            const targetOrderId = order.rentalOrderId ?? order.id ?? ''
+            const orderIdDisplay = targetOrderId ? targetOrderId.slice(0, 8) : 'N/A'
+            const customerName = order.customer?.name ?? 'Customer'
+            const customerEmail = order.customer?.email ?? 'No email provided'
+            const customerPhone = order.customer?.phone || 'No phone'
 
             return (
-              <article key={order.id} className="rounded-[1.5rem] border border-border bg-card p-5 shadow-sm">
+              <article key={targetOrderId || Math.random()} className="rounded-[1.5rem] border border-border bg-card p-5 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-foreground/60">Order</p>
-                    <h2 className="mt-1 text-lg font-semibold text-foreground">#{order.id.slice(0, 8)}</h2>
-                    <p className="mt-2 text-sm text-foreground/70">{order.customer.name} · {order.customer.email}</p>
-                    <p className="text-sm text-foreground/65">{order.customer.phone || 'No phone'}</p>
+                    <h2 className="mt-1 text-lg font-semibold text-foreground">#{orderIdDisplay}</h2>
+                    <p className="mt-2 text-sm text-foreground/70">{customerName} · {customerEmail}</p>
+                    <p className="text-sm text-foreground/65">{customerPhone}</p>
                   </div>
 
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusBadgeClassMap[order.status]}`}>{order.status}</span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusBadgeClassMap[order.status] ?? 'bg-muted text-foreground'}`}>{order.status ?? 'UNKNOWN'}</span>
                 </div>
 
-                <div className="mt-4 space-y-2 rounded-2xl bg-background p-4">
-                  {order.items.map((item, index) => (
-                    <div key={`${order.id}:${item.gearItem.name}:${index}`} className="flex flex-wrap items-center justify-between gap-2 text-sm text-foreground/75">
-                      <div>
-                        <p className="font-semibold text-foreground">{item.gearItem.name}</p>
-                        <p className="text-xs text-foreground/60">{item.gearItem.brand} · {item.gearItem.category}</p>
+                {/* Ordered Gear Items */}
+                <div className="mt-4 space-y-3 rounded-2xl bg-background p-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-foreground/50">Gear Items</p>
+                  {(order.items ?? []).map((item, index) => {
+                    const gearItemId = item?.gearItemId ?? item?.gearId ?? item?.gearItem?.id
+                    const fallbackGear = gearItemId ? gearMap[gearItemId] : undefined
+                    const gearName = item?.gearItem?.name ?? fallbackGear?.name ?? (gearItemId ? `Gear Item (${gearItemId.slice(0, 8)})` : `Gear Item #${index + 1}`)
+                    const gearBrand = item?.gearItem?.brand ?? fallbackGear?.brand ?? 'GearUp Approved'
+                    const gearCategory = item?.gearItem?.category ?? fallbackGear?.category ?? 'EQUIPMENT'
+                    const gearPrice = item?.gearItem?.pricePerDay ?? fallbackGear?.pricePerDay ?? item?.pricePerDay
+                    const gearImage = item?.gearItem?.image ?? item?.gearItem?.images?.[0] ?? fallbackGear?.images?.[0]
+
+                    return (
+                      <div key={`${targetOrderId}:${gearItemId ?? index}:${index}`} className="flex flex-wrap items-center justify-between gap-3 text-sm text-foreground/75">
+                        <div className="flex items-center gap-3">
+                          <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted">
+                            {gearImage ? (
+                              <Image src={gearImage} alt={gearName} width={48} height={48} className="size-full object-cover" />
+                            ) : (
+                              <Package className="size-5 text-foreground/40" />
+                            )}
+                          </div>
+                          <div>
+                            <p className="font-bold text-foreground text-base">{gearName}</p>
+                            <p className="text-xs text-foreground/60">{gearBrand} · <span className="font-medium text-primary">{gearCategory}</span></p>
+                          </div>
+                        </div>
+
+                        <div className="text-right">
+                          <p className="font-semibold text-foreground">Qty: {item?.quantity ?? 1}</p>
+                          {gearPrice !== undefined && gearPrice !== null ? <p className="text-xs text-foreground/60">৳{formatPrice(gearPrice)} /day</p> : null}
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <p>Qty: {item.quantity}</p>
-                        <p>৳{formatPrice(item.gearItem.pricePerDay)} /day</p>
-                      </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-foreground/60">
-                  <p>Created: {new Date(order.createdAt).toLocaleString()}</p>
-                  <p>Updated: {new Date(order.updatedAt).toLocaleString()}</p>
+                  <p>Created: {order.createdAt ? new Date(order.createdAt).toLocaleString() : 'N/A'}</p>
+                  <p>Updated: {order.updatedAt ? new Date(order.updatedAt).toLocaleString() : 'N/A'}</p>
                 </div>
 
-                {providerAction ? (
-                  <div className="mt-4">
+                {/* Change Status Control Section */}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-foreground/80">Current Status:</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${statusBadgeClassMap[order.status] ?? 'bg-muted text-foreground'}`}>
+                      {order.status ?? 'PLACED'}
+                    </span>
+
+                    <span className="ml-1 text-xs font-medium text-foreground/70">Change to:</span>
+                    <select
+                      value={order.status ?? 'PLACED'}
+                      disabled={updatingOrderId === targetOrderId}
+                      onChange={(e) => void handleStatusChange(targetOrderId, e.target.value as ProviderOrderStatus)}
+                      className="h-9 rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer disabled:opacity-50"
+                    >
+                      {(['PLACED', 'CONFIRMED', 'PAID', 'PICKED_UP', 'RETURNED', 'CANCELLED'] as ProviderOrderStatus[]).map((st) => (
+                        <option key={st} value={st}>
+                          {st} {st === order.status ? '(Current)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {providerAction ? (
                     <Button
                       type="button"
-                      className="h-10 rounded-full px-4 text-sm font-semibold"
-                      disabled={updatingOrderId === order.id}
-                      onClick={() => void handleStatusChange(order.id, providerAction.status)}
+                      className="h-9 rounded-full px-4 text-xs font-semibold"
+                      disabled={updatingOrderId === targetOrderId}
+                      onClick={() => void handleStatusChange(targetOrderId, providerAction.status)}
                     >
-                      {updatingOrderId === order.id ? <LoaderCircle className="mr-2 size-4 animate-spin" /> : null}
-                      {providerAction.label}
+                      {updatingOrderId === targetOrderId ? <LoaderCircle className="mr-2 size-3.5 animate-spin" /> : null}
+                      Quick: {providerAction.label}
                     </Button>
-                  </div>
-                ) : null}
+                  ) : null}
+                </div>
               </article>
             )
           })}

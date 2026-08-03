@@ -8,8 +8,8 @@ This document maps all frontend pages, components, and client services in **Gear
 
 | Variable | Target Backend | Default URL | Description |
 | :--- | :--- | :--- | :--- |
-| `NEXT_PUBLIC_AUTH_API_BASE_URL` | Auth Microservice | `http://localhost:4000` | Base URL for user authentication, registration, session management, and profile endpoints. |
-| `NEXT_PUBLIC_BACKEND_URL` | Main Gear & Operations Backend | `http://localhost:8000` | Base URL for gear catalog, rental creation, payment intent processing, provider dashboard, and admin APIs. |
+| `NEXT_PUBLIC_AUTH_API_BASE_URL` | Auth Microservice | `https://b7-a4.vercel.app` | Base URL for user authentication, registration, session management, and profile endpoints. |
+| `NEXT_PUBLIC_BACKEND_URL` | Main Gear & Operations Backend | `https://b7-a4.vercel.app` | Base URL for gear catalog, rental creation, payment intent processing, provider dashboard, and admin APIs. |
 
 ---
 

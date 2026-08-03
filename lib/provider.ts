@@ -22,25 +22,37 @@ export type ProviderGearInput = {
 export type ProviderOrderStatus = 'PLACED' | 'CONFIRMED' | 'PAID' | 'PICKED_UP' | 'RETURNED' | 'CANCELLED'
 
 export type ProviderOrder = {
-  id: string
-  customerId: string
-  customer: {
-    name: string
-    email: string
-    phone: string
+  id?: string
+  rentalOrderId?: string
+  customerId?: string
+  customer?: {
+    id?: string
+    name?: string
+    email?: string
+    phone?: string | null
   }
-  items: Array<{
-    gearItem: {
-      name: string
-      category: string
-      brand: string
-      pricePerDay: string
+  items?: Array<{
+    id?: string
+    gearItemId?: string
+    gearId?: string
+    gearItem?: {
+      id?: string
+      name?: string
+      category?: string
+      brand?: string
+      pricePerDay?: string | number
+      images?: string[]
+      image?: string
     }
-    quantity: number
+    quantity?: number
+    startDate?: string
+    endDate?: string
+    pricePerDay?: string | number
+    subtotal?: string | number
   }>
   status: ProviderOrderStatus
-  createdAt: string
-  updatedAt: string
+  createdAt?: string
+  updatedAt?: string
 }
 
 async function parseErrorMessage(response: Response) {
@@ -138,12 +150,90 @@ export async function deleteProviderGear(id: string) {
   })
 }
 
+export function normalizeProviderOrders(rawData: any[]): ProviderOrder[] {
+  if (!Array.isArray(rawData)) return []
+
+  const ordersMap = new Map<string, ProviderOrder>()
+
+  for (const raw of rawData) {
+    if (!raw) continue
+
+    // If raw item already has `items` array, it's a pre-grouped order
+    if (Array.isArray(raw.items)) {
+      const orderId = raw.rentalOrderId ?? raw.id ?? Math.random().toString()
+      const existing = ordersMap.get(orderId)
+
+      const normalizedItems = raw.items.map((i: any) => ({
+        id: i.id,
+        gearItemId: i.gearItemId ?? i.gearId ?? i.gearItem?.id,
+        gearItem: i.gearItem,
+        quantity: i.quantity ?? 1,
+        startDate: i.startDate,
+        endDate: i.endDate,
+        pricePerDay: i.pricePerDay ?? i.gearItem?.pricePerDay,
+        subtotal: i.subtotal,
+      }))
+
+      if (existing) {
+        existing.items = [...(existing.items ?? []), ...normalizedItems]
+      } else {
+        ordersMap.set(orderId, {
+          id: orderId,
+          rentalOrderId: raw.rentalOrderId ?? raw.id,
+          status: raw.status ?? raw.rentalOrder?.status ?? 'PLACED',
+          customer: raw.customer ?? raw.rentalOrder?.customer ?? { name: 'Customer', email: '', phone: '' },
+          createdAt: raw.createdAt ?? raw.rentalOrder?.createdAt,
+          updatedAt: raw.updatedAt ?? raw.rentalOrder?.updatedAt,
+          items: normalizedItems,
+        })
+      }
+      continue
+    }
+
+    // Otherwise, raw is a flat order-item object containing nested `rentalOrder` and `gearItem`
+    const rentalOrder = raw.rentalOrder ?? {}
+    const orderId = raw.rentalOrderId ?? rentalOrder.id ?? raw.id ?? Math.random().toString()
+
+    const itemObj = {
+      id: raw.id,
+      gearItemId: raw.gearItemId ?? raw.gearItem?.id,
+      gearItem: raw.gearItem,
+      quantity: raw.quantity ?? 1,
+      startDate: raw.startDate,
+      endDate: raw.endDate,
+      pricePerDay: raw.pricePerDay ?? raw.gearItem?.pricePerDay,
+      subtotal: raw.subtotal,
+    }
+
+    if (ordersMap.has(orderId)) {
+      const existing = ordersMap.get(orderId)!
+      existing.items?.push(itemObj)
+    } else {
+      ordersMap.set(orderId, {
+        id: orderId,
+        rentalOrderId: orderId,
+        status: rentalOrder.status ?? raw.status ?? 'PLACED',
+        customer: rentalOrder.customer ?? raw.customer ?? {
+          name: 'Customer',
+          email: '',
+          phone: '',
+        },
+        createdAt: rentalOrder.createdAt ?? raw.createdAt,
+        updatedAt: rentalOrder.updatedAt ?? raw.updatedAt,
+        items: [itemObj],
+      })
+    }
+  }
+
+  return Array.from(ordersMap.values())
+}
+
 export async function getProviderOrders() {
-  const response = await requestProvider<ProviderOrder[]>('/api/provider/orders', {
+  const response = await requestProvider<any[]>('/api/provider/orders', {
     method: 'GET',
   })
 
-  return response.data ?? []
+  return normalizeProviderOrders(response.data ?? [])
 }
 
 export async function updateProviderOrderStatus(id: string, status: ProviderOrderStatus) {

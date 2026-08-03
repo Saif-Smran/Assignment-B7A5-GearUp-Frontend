@@ -80,40 +80,54 @@ export default function AdminRentalsPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {rentals.map((rental) => (
-            <article key={rental.id} className="rounded-[1.5rem] border border-border bg-card p-5 shadow-sm">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-foreground/60">Rental</p>
-                  <h2 className="mt-1 text-lg font-semibold text-foreground">#{rental.id.slice(0, 8)}</h2>
-                  <p className="mt-2 text-sm text-foreground/70">{rental.customer.name} · {rental.customer.email}</p>
-                  <p className="text-sm text-foreground/65">{rental.customer.phone || 'No phone'}</p>
+          {rentals.map((rental) => {
+            const rentalIdDisplay = rental.id ? rental.id.slice(0, 8) : 'N/A'
+            const customerName = rental.customer?.name ?? 'Customer'
+            const customerEmail = rental.customer?.email ?? 'No email provided'
+            const customerPhone = rental.customer?.phone || 'No phone'
+
+            return (
+              <article key={rental.id ?? Math.random()} className="rounded-[1.5rem] border border-border bg-card p-5 shadow-sm">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-foreground/60">Rental</p>
+                    <h2 className="mt-1 text-lg font-semibold text-foreground">#{rentalIdDisplay}</h2>
+                    <p className="mt-2 text-sm text-foreground/70">{customerName} · {customerEmail}</p>
+                    <p className="text-sm text-foreground/65">{customerPhone}</p>
+                  </div>
+
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusBadgeClassMap[rental.status] ?? 'bg-muted text-foreground'}`}>{rental.status ?? 'UNKNOWN'}</span>
                 </div>
 
-                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusBadgeClassMap[rental.status] ?? 'bg-muted text-foreground'}`}>{rental.status}</span>
-              </div>
+                <div className="mt-4 space-y-2 rounded-2xl bg-background p-4">
+                  {(rental.items ?? []).map((item, index) => {
+                    const gearName = item?.gearItem?.name ?? `Gear item #${index + 1}`
+                    const gearBrand = item?.gearItem?.brand ?? 'N/A'
+                    const gearCategory = item?.gearItem?.category ?? 'Gear'
+                    const gearPrice = item?.gearItem?.pricePerDay
 
-              <div className="mt-4 space-y-2 rounded-2xl bg-background p-4">
-                {rental.items.map((item, index) => (
-                  <div key={`${rental.id}:${item.gearItem.name}:${index}`} className="flex flex-wrap items-center justify-between gap-2 text-sm text-foreground/75">
-                    <div>
-                      <p className="font-semibold text-foreground">{item.gearItem.name}</p>
-                      <p className="text-xs text-foreground/60">{item.gearItem.brand} · {item.gearItem.category}</p>
-                    </div>
-                    <div className="text-right">
-                      <p>Qty: {item.quantity}</p>
-                      <p>৳{item.gearItem.pricePerDay} /day</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    return (
+                      <div key={`${rental.id ?? index}:${gearName}:${index}`} className="flex flex-wrap items-center justify-between gap-2 text-sm text-foreground/75">
+                        <div>
+                          <p className="font-semibold text-foreground">{gearName}</p>
+                          <p className="text-xs text-foreground/60">{gearBrand} · {gearCategory}</p>
+                        </div>
+                        <div className="text-right">
+                          <p>Qty: {item?.quantity ?? 1}</p>
+                          {gearPrice !== undefined && gearPrice !== null ? <p>৳{gearPrice} /day</p> : null}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-foreground/60">
-                <p>Created: {new Date(rental.createdAt).toLocaleString()}</p>
-                <p>Updated: {new Date(rental.updatedAt).toLocaleString()}</p>
-              </div>
-            </article>
-          ))}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-foreground/60">
+                  <p>Created: {rental.createdAt ? new Date(rental.createdAt).toLocaleString() : 'N/A'}</p>
+                  <p>Updated: {rental.updatedAt ? new Date(rental.updatedAt).toLocaleString() : 'N/A'}</p>
+                </div>
+              </article>
+            )
+          })}
         </div>
       )}
     </div>

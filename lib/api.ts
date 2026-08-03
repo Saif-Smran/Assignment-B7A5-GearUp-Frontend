@@ -1,4 +1,4 @@
-const DEFAULT_BACKEND_URL = 'http://localhost:8000'
+const DEFAULT_BACKEND_URL = 'https://b7-a4.vercel.app'
 
 export function getBackendBaseUrl() {
   return (process.env.NEXT_PUBLIC_BACKEND_URL ?? process.env.BACKEND_URL ?? DEFAULT_BACKEND_URL).replace(/\/$/, '')

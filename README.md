@@ -50,8 +50,8 @@ pnpm lint
 Create a `.env.local` file and point the frontend at your backend API.
 
 ```bash
-NEXT_PUBLIC_AUTH_API_BASE_URL=http://localhost:4000
-NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+NEXT_PUBLIC_AUTH_API_BASE_URL=https://b7-a4.vercel.app
+NEXT_PUBLIC_BACKEND_URL=https://b7-a4.vercel.app
 ```
 
 ## Important Routes

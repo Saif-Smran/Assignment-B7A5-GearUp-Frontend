@@ -36,7 +36,12 @@ export type UpdateProfilePayload = {
 
 const AUTH_STORAGE_KEY = 'gearup-auth-session'
 const AUTH_CHANGE_EVENT = 'gearup-auth-change'
-const AUTH_API_BASE_URL = process.env.NEXT_PUBLIC_AUTH_API_BASE_URL?.replace(/\/$/, '') ?? ''
+const AUTH_API_BASE_URL = (
+  process.env.NEXT_PUBLIC_AUTH_API_BASE_URL ??
+  process.env.NEXT_PUBLIC_BACKEND_URL ??
+  process.env.BACKEND_URL ??
+  'https://b7-a4.vercel.app'
+).replace(/\/$/, '')
 const AUTH_ROLE_COOKIE = 'gearup-auth-role'
 const AUTH_PRESENT_COOKIE = 'gearup-auth-present'
 const AUTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 30
