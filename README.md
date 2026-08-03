@@ -1,46 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GearUp Frontend
 
-## Auth API configuration
+GearUp is a Next.js frontend for a sports and outdoor equipment rental platform. It supports public browsing, customer checkout, provider inventory and order management, and admin moderation dashboards.
 
-Set `NEXT_PUBLIC_AUTH_API_BASE_URL` in `.env.local` to point the auth pages at your backend server.
+## Stack
 
-Example:
+- Next.js App Router
+- React 19
+- TypeScript
+- Tailwind CSS
+- Sonner for toast notifications
+
+## Features
+
+- Public gear browsing with search, filters, and detail pages
+- Customer cart, payment redirect flow, and profile access
+- Provider inventory and order management screens
+- Admin overview, user management, and moderation pages
+- Protected routes using middleware and role-aware navigation
+- Global error fallback and a custom 404 page
+
+## Setup
+
+Install dependencies:
+
+```bash
+pnpm install
+```
+
+Run the dev server:
+
+```bash
+pnpm dev
+```
+
+Build for production:
+
+```bash
+pnpm build
+```
+
+Run lint:
+
+```bash
+pnpm lint
+```
+
+## Environment Variables
+
+Create a `.env.local` file and point the frontend at your backend API.
 
 ```bash
 NEXT_PUBLIC_AUTH_API_BASE_URL=http://localhost:4000
+NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
 ```
 
-## Getting Started
+## Important Routes
 
-First, run the development server:
+- `/` Public landing page
+- `/browse` Gear catalog
+- `/browse/[id]` Gear details
+- `/login` and `/register` Auth pages
+- `/dashboard` Customer cart
+- `/payment` Checkout redirect page
+- `/dashboard/provider` Provider dashboard
+- `/dashboard/admin` Admin dashboard
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Notes
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Authentication is stored in browser localStorage and mirrored into cookies so middleware can protect routes.
+- Payment success and cancel pages are handled in the app router under `/payment/success` and `/payment/cancel`.
+- If a backend response is missing a field that a page expects, the app will show the custom error fallback instead of crashing the route.

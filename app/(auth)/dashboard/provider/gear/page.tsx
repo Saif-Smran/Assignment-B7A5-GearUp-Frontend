@@ -177,8 +177,11 @@ export default function ProviderGearPage() {
         setFieldErrors({ [submissionError.field]: submissionError.message })
       } else if (submissionError instanceof Error) {
         const errorWithPayload = submissionError as Error & { payload?: unknown }
-        const payload = errorWithPayload.payload as { data?: { errors?: unknown }; errors?: unknown; data?: unknown } | undefined
-        const errorsObj = payload?.data?.errors ?? payload?.errors ?? payload?.data
+        const payload = errorWithPayload.payload as {
+          data?: { errors?: unknown } | unknown
+          errors?: unknown
+        } | undefined
+        const errorsObj = (payload?.data as { errors?: unknown } | undefined)?.errors ?? payload?.errors ?? payload?.data
 
         if (errorsObj && typeof errorsObj === 'object') {
           if (!Array.isArray(errorsObj)) {
