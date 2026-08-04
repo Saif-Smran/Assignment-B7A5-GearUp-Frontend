@@ -11,6 +11,8 @@ import { clearCart, calculateCartTotal, readCartItems, subscribeCartChanges, typ
 import { createPaymentIntent, createRentalOrder } from '@/lib/payments'
 import { toast } from 'sonner'
 
+import { useDynamicTitle } from '@/components/shared/dynamic-header'
+
 export default function PaymentPage() {
   return (
     <AuthGuard allowedRoles={['CUSTOMER']} redirectTo="/login">
@@ -20,6 +22,7 @@ export default function PaymentPage() {
 }
 
 function PaymentContent() {
+  useDynamicTitle('Checkout & Payment')
   const router = useRouter()
   const [items, setItems] = useState<CartItem[]>([])
   const [isProcessing, setIsProcessing] = useState(false)

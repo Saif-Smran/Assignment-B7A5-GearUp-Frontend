@@ -2,9 +2,10 @@
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { LoaderCircle } from 'lucide-react'
+import { useDynamicTitle } from '@/components/shared/dynamic-header'
 
 export default function CustomerCartSubroutePage() {
+  useDynamicTitle('Shopping Cart')
   const router = useRouter()
 
   useEffect(() => {

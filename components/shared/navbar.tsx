@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button'
 import { clearAuthSession, readAuthSession, type AuthSession } from '@/lib/auth'
 import { toast } from 'sonner'
 
+import DynamicHeaderTitle from '@/components/shared/dynamic-header'
+
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [session, setSession] = useState<AuthSession | null>(null)
@@ -58,10 +60,11 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo and Brand */}
-          <div className="col-start-1 flex items-center gap-6">
+          <div className="col-start-1 flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2">
               <div className="font-heading text-2xl font-bold text-primary">GearUp</div>
             </Link>
+            <DynamicHeaderTitle />
           </div>
 
           <div className="col-start-2 hidden md:flex justify-center">

@@ -20,7 +20,10 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GearUp",
+  title: {
+    default: "GearUp - Outdoor Gear Rentals",
+    template: "%s | GearUp",
+  },
   description: "Outdoor gear rentals with a fast, modern booking experience.",
   icons: {
     icon: [

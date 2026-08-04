@@ -17,7 +17,10 @@ const statusBadgeClassMap: Record<ProviderOrderStatus, string> = {
   CANCELLED: 'bg-red-100 text-red-900',
 }
 
+import { useDynamicTitle } from '@/components/shared/dynamic-header'
+
 export default function ProviderOrdersPage() {
+  useDynamicTitle('Provider Orders')
   const [orders, setOrders] = useState<ProviderOrder[]>([])
   const [gearMap, setGearMap] = useState<Record<string, { id: string; name: string; brand?: string; category?: string; pricePerDay?: string | number; images?: string[] }>>({})
   const [isLoading, setIsLoading] = useState(true)

@@ -8,6 +8,8 @@ import { getRoleLandingPath, readAuthSession, registerUser } from '@/lib/auth'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
+import { useDynamicTitle } from '@/components/shared/dynamic-header'
+
 type RegisterForm = {
   name: string
   email: string
@@ -17,6 +19,7 @@ type RegisterForm = {
 }
 
 export default function RegisterPage() {
+  useDynamicTitle('Register Profile')
   const router = useRouter()
   const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [form, setForm] = useState<RegisterForm>({

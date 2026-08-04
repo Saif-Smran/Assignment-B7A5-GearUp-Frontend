@@ -8,12 +8,15 @@ import { Button } from '@/components/ui/button'
 import { getRoleLandingPath, loginUser, readAuthSession, writeAuthSession } from '@/lib/auth'
 import { toast } from 'sonner'
 
+import { useDynamicTitle } from '@/components/shared/dynamic-header'
+
 type LoginForm = {
   email: string
   password: string
 }
 
 export default function LoginPage() {
+  useDynamicTitle('Log In')
   const router = useRouter()
   const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [form, setForm] = useState<LoginForm>({

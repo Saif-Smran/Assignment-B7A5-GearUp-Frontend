@@ -15,7 +15,10 @@ const statusBadgeClassMap: Record<string, string> = {
   CANCELLED: 'bg-red-100 text-red-900',
 }
 
+import { useDynamicTitle } from '@/components/shared/dynamic-header'
+
 export default function AdminRentalsPage() {
+  useDynamicTitle('Rental Management')
   const [rentals, setRentals] = useState<AdminRental[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)

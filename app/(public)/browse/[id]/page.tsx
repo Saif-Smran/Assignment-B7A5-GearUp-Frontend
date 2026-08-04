@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -8,6 +9,22 @@ import GearDetailActions from '../../_components/gear-detail-actions'
 type GearDetailPageProps = {
   params: Promise<{ id: string }>
   searchParams?: Record<string, string | string[] | undefined>
+}
+
+export async function generateMetadata({ params }: GearDetailPageProps): Promise<Metadata> {
+  const { id } = await params
+  const gear = await getGearItem(id).catch(() => null)
+
+  if (!gear) {
+    return {
+      title: 'Gear Not Found',
+    }
+  }
+
+  return {
+    title: `${gear.name} - Rental Details`,
+    description: gear.description || `Rent ${gear.name} on GearUp.`,
+  }
 }
 
 function firstValue(value: string | string[] | undefined) {

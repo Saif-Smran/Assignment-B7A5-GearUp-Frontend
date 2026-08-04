@@ -16,6 +16,8 @@ import {
   writeAuthSession,
 } from '@/lib/auth'
 
+import { useDynamicTitle } from '@/components/shared/dynamic-header'
+
 type ProfileForm = {
   name: string
   email: string
@@ -36,6 +38,8 @@ export default function MePage() {
   const [status, setStatus] = useState<string | null>(null)
 
   const profileTitle = useMemo(() => user?.name ?? 'Your profile', [user])
+
+  useDynamicTitle(user?.name ? `${user.name}'s Profile` : 'My Profile')
 
   useEffect(() => {
     const syncFromStorage = () => setSession(readAuthSession())

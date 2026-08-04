@@ -44,6 +44,8 @@ export default function ProviderGearPage() {
   )
 }
 
+import { useDynamicTitle } from '@/components/shared/dynamic-header'
+
 function ProviderGearContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -57,6 +59,8 @@ function ProviderGearContent() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   const pageTitle = useMemo(() => (editingId ? 'Edit gear listing' : 'Add a new gear listing'), [editingId])
+
+  useDynamicTitle(pageTitle)
 
   const isGearCategory = (value: string): value is GearCategory => GEAR_CATEGORIES.includes(value as GearCategory)
 

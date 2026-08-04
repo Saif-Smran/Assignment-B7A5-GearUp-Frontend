@@ -4,9 +4,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { LoaderCircle, RefreshCw, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { getAdminUsers, updateAdminUserStatus, USER_STATUSES, type AdminUser, type UserStatus } from '@/lib/admin'
+import { useDynamicTitle } from '@/components/shared/dynamic-header'
 
 export default function AdminUsersPage() {
+  useDynamicTitle('User Management')
   const [users, setUsers] = useState<AdminUser[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)

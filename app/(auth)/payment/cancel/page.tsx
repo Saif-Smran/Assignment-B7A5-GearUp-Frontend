@@ -2,9 +2,10 @@
 
 import Link from 'next/link'
 import { AlertTriangle, RefreshCcw, ShoppingBag } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { useDynamicTitle } from '@/components/shared/dynamic-header'
 
 export default function PaymentCancelPage() {
+  useDynamicTitle('Payment Cancelled')
   return (
     <div className="bg-background py-10">
       <div className="mx-auto max-w-4xl px-4">

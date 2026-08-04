@@ -6,11 +6,14 @@ import { useSearchParams } from 'next/navigation'
 import { BadgeCheck, CreditCard, LoaderCircle, ReceiptText, ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
+import { useDynamicTitle } from '@/components/shared/dynamic-header'
+
 function firstParam(value: string | null) {
   return value && value.trim() ? value.trim() : ''
 }
 
 function PaymentSuccessContent() {
+  useDynamicTitle('Payment Successful')
   const searchParams = useSearchParams()
   const orderId = firstParam(searchParams.get('orderId') ?? searchParams.get('order') ?? searchParams.get('rentalOrderId'))
   const paymentId = firstParam(searchParams.get('paymentId') ?? searchParams.get('transactionId') ?? searchParams.get('checkoutSessionId'))

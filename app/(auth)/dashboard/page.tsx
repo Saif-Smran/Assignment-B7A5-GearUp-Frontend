@@ -35,6 +35,7 @@ import {
 import { getUserRentals, type RentalOrder } from '@/lib/payments'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
+import { useDynamicTitle } from '@/components/shared/dynamic-header'
 
 type TabType = 'overview' | 'orders' | 'cart'
 
@@ -44,6 +45,15 @@ function DashboardContent() {
   const searchParams = useSearchParams()
 
   const initialTab = (searchParams.get('tab') as TabType) || 'overview'
+
+  const tabTitle = useMemo(() => {
+    if (initialTab === 'orders') return 'My Orders'
+    if (initialTab === 'cart') return 'Shopping Cart'
+    return 'Customer Dashboard'
+  }, [initialTab])
+
+  useDynamicTitle(tabTitle)
+
   const [activeTab, setActiveTab] = useState<TabType>(
     ['overview', 'orders', 'cart'].includes(initialTab) ? initialTab : 'overview'
   )

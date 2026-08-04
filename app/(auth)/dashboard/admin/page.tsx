@@ -4,9 +4,10 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, LoaderCircle, Package2, ReceiptText, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { getAdminGear, getAdminRentals, getAdminUsers } from '@/lib/admin'
+import { useDynamicTitle } from '@/components/shared/dynamic-header'
 
 export default function AdminDashboardPage() {
+  useDynamicTitle('Admin Overview')
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [userCount, setUserCount] = useState(0)
