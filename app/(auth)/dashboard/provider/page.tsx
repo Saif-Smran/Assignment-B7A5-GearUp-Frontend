@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, LoaderCircle, PackageCheck, PackageSearch, ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { getProviderInventory, getProviderOrders } from '@/lib/provider'
 import { useDynamicTitle } from '@/components/shared/dynamic-header'
 
 export default function ProviderDashboardPage() {

@@ -5,6 +5,7 @@ import { LoaderCircle, RefreshCw, Package2, Star } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { formatPrice } from '@/lib/gear'
+import { getAdminGear, type AdminGearItem } from '@/lib/admin'
 import { useDynamicTitle } from '@/components/shared/dynamic-header'
 
 export default function AdminGearPage() {

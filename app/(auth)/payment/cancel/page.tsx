@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { AlertTriangle, RefreshCcw, ShoppingBag } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { useDynamicTitle } from '@/components/shared/dynamic-header'
 
 export default function PaymentCancelPage() {

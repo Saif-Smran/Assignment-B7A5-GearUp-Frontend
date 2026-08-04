@@ -1,6 +1,6 @@
 # GearUp API Integration & Endpoints Reference
 
-This document maps all frontend pages, components, and client services in **GearUp** to their corresponding backend endpoints, HTTP methods, authorization requirements, and payload contracts.
+This document maps all frontend pages, components, and client services in **GearUp** to their corresponding backend endpoints, HTTP methods, authorization requirements, payload contracts, loading states, and dynamic title handlers.
 
 ---
 
@@ -187,3 +187,18 @@ GearUp uses a multi-layered, user-friendly error handling design system:
 
 4. **Custom 404 Page (`app/not-found.tsx`)**:
    - Handles missing gear items or bad route URLs gracefully without crashing application state.
+
+---
+
+## 5. Loading Fallbacks & Dynamic Page Title Subsystem
+
+### 5.1 Loading Fallbacks (`loading.tsx`)
+- **Global Fallback ([app/loading.tsx](file:///d:/NEXT%20LEVEL%20WEB%20DEVELOPMENT/Assignment/b7a5/app/loading.tsx))**: Automatically rendered by Next.js Suspense during initial page load or route transition. Features a centered backdrop glass container, animated compass logo spinner, and pulse shimmer line.
+- **Public Route Fallback ([app/(public)/loading.tsx](file:///d:/NEXT%20LEVEL%20WEB%20DEVELOPMENT/Assignment/b7a5/app/(public)/loading.tsx))**: Displays a grid skeleton layout matching the gear catalog card structure.
+- **Auth Route Fallback ([app/(auth)/loading.tsx](file:///d:/NEXT%20LEVEL%20WEB%20DEVELOPMENT/Assignment/b7a5/app/(auth)/loading.tsx))**: Displays a specialized loading state while resolving authentication sessions and profile data.
+- **Reusable Loading Components ([components/shared/loading-spinner.tsx](file:///d:/NEXT%20LEVEL%20WEB%20DEVELOPMENT/Assignment/b7a5/components/shared/loading-spinner.tsx))**: Exposes `LoadingSpinner`, `LoadingPageFallback`, and `LoadingGridSkeleton` for client component fetching states.
+
+### 5.2 Dynamic Title Management (`components/shared/dynamic-header.tsx`)
+- **Browser `<title>` Metadata**: Configured at root layout ([app/layout.tsx](file:///d:/NEXT%20LEVEL%20WEB%20DEVELOPMENT/Assignment/b7a5/app/layout.tsx)) with title template `%s | GearUp`.
+- **Dynamic Title Hook (`useDynamicTitle`)**: Used in client components to update `document.title` on mount/route transition (e.g. `Log In | GearUp`, `Customer Dashboard | GearUp`, `User Management | GearUp`).
+- **Dynamic Header Badge (`DynamicHeaderTitle`)**: Displays a real-time route location badge inside the top navigation header bar next to the GearUp logo.

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { LoaderCircle, PencilLine, RotateCw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatPrice } from '@/lib/gear'
+import { deleteProviderGear, getProviderInventory } from '@/lib/provider'
 import { useDynamicTitle } from '@/components/shared/dynamic-header'
 
 export default function ProviderGearListingsPage() {
