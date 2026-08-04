@@ -44,7 +44,10 @@ export default function ProviderSidebarClient() {
         <p className="px-3 text-xs font-semibold uppercase tracking-[0.24em] text-primary">Provider panel</p>
         <nav className="mt-4 grid gap-2">
           {providerLinks.map((item) => {
-            const isActive = pathname === item.href
+            const isActive =
+              item.href === '/dashboard/provider' || item.href === '/dashboard/provider/gear'
+                ? pathname === item.href
+                : pathname === item.href || pathname.startsWith(`${item.href}/`)
             const Icon = item.icon
 
             return (

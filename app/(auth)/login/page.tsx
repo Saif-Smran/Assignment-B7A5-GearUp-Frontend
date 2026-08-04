@@ -1,13 +1,12 @@
 "use client"
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Eye, EyeOff, LoaderCircle, LockKeyhole, Mail } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import AuthShell from '../_components/auth-shell'
 import { Button } from '@/components/ui/button'
-import { getRoleLandingPath, loginUser, readAuthSession, writeAuthSession } from '@/lib/auth'
+import { loginUser, readAuthSession, writeAuthSession } from '@/lib/auth'
 import { toast } from 'sonner'
-
 import { useDynamicTitle } from '@/components/shared/dynamic-header'
 
 type LoginForm = {
@@ -15,9 +14,14 @@ type LoginForm = {
   password: string
 }
 
-export default function LoginPage() {
+function LoginFormContent() {
   useDynamicTitle('Log In')
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const nextParam = searchParams.get('next')
+
+  const redirectTarget = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/me'
+
   const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [form, setForm] = useState<LoginForm>({
     email: '',
@@ -30,13 +34,13 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (readAuthSession()) {
-      router.replace('/me')
+      router.replace(redirectTarget)
       return
     }
 
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsCheckingSession(false)
-  }, [router])
+  }, [router, redirectTarget])
 
   if (isCheckingSession) {
     return null
@@ -55,7 +59,7 @@ export default function LoginPage() {
         description: `Welcome back, ${session.user.name}.`,
       })
       setStatus(`Welcome back, ${session.user.name}. Redirecting to your profile...`)
-      router.push(getRoleLandingPath(session.user.role))
+      router.push(redirectTarget)
     } catch (submissionError) {
       const errorMessage = submissionError instanceof Error ? submissionError.message : 'Unable to log in right now.'
       setError(errorMessage)
@@ -136,5 +140,20 @@ export default function LoginPage() {
         </div>
       </form>
     </AuthShell>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center text-sm text-foreground/70">
+          <LoaderCircle className="mr-2 size-4 animate-spin" />
+          Loading login form...
+        </div>
+      }
+    >
+      <LoginFormContent />
+    </Suspense>
   )
 }

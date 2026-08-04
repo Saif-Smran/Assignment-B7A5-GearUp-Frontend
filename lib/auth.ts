@@ -51,6 +51,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function readString(value: unknown): string | undefined {
+  if (typeof value === 'number') {
+    return String(value)
+  }
   return typeof value === 'string' && value.trim() ? value.trim() : undefined
 }
 
@@ -59,8 +62,8 @@ function readUser(candidate: unknown): AuthUser | null {
     return null
   }
 
-  const id = readString(candidate.id)
-  const name = readString(candidate.name)
+  const id = readString(candidate.id) ?? readString(candidate._id) ?? readString(candidate.userId)
+  const name = readString(candidate.name) ?? readString(candidate.username) ?? readString(candidate.fullName)
   const email = readString(candidate.email)
 
   if (!id || !name || !email) {

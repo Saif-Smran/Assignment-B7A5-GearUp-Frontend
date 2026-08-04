@@ -42,7 +42,9 @@ export function proxy(request: NextRequest) {
 
   if (pathname === '/login' || pathname === '/register') {
     if (authenticated) {
-      return redirectTo(request, getLandingPath(role))
+      const next = request.nextUrl.searchParams.get('next')
+      const target = next && next.startsWith('/') && !next.startsWith('//') ? next : '/me'
+      return redirectTo(request, target)
     }
 
     return NextResponse.next()

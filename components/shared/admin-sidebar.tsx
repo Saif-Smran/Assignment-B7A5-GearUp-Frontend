@@ -44,7 +44,7 @@ export default function AdminSidebarClient() {
         <p className="px-3 text-xs font-semibold uppercase tracking-[0.24em] text-primary">Admin panel</p>
         <nav className="mt-4 grid gap-2">
           {adminLinks.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
+            const isActive = item.href === '/dashboard/admin' ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)
             const Icon = item.icon
 
             return (
